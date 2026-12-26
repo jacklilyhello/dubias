@@ -1,69 +1,33 @@
 ---
-title: 打包与发布
-description: CLI 的打包内容、自动发布工作流，以及首次配置 npm 可信发布的步骤。
+title: 构建与更新
+description: 了解 Lily 站点的 72 小时同步周期、个性化保护和 Cloudflare 发布检查。
 icon: Boxes
 ---
 
-## 打包
+## 验证构建
 
-`bun run build:cli` 生成 `dist/fpd/`：打包 CLI 命令、固定采样挑战、共享算法、参考库工作线程和本仓库内的离线拟合模块；复制公开的参考库、检测参数和分词器库，并固定已安装运行时依赖的版本。原始采样记录不会打包。采样、入库和离线重训都可以在仓库外用 Node 或 Bun 运行。重训的 TypeScript 模块和数值库随 CLI 打包。
-
-## 自动发布
-
-`Publish Dubias CLI` 工作流在 `main` 上运行。CLI、共享算法、参考数据、依赖或发布配置变化时，工作流会比较整次推送前后的内容。如果受监控的文件中只有 `bun.lock` 改动，且唯一变化是 `sdk/ts` 工作区的版本号，检查通过后会自动跳过 CLI 发布。在 `main` 上手动触发仍会发布。
-
-发布任务顺序执行，在仓库外验证一次干净安装后，将 `0.0.<Unix 毫秒时间戳>` 版本发布到 npm 的 `latest` 标签。无需手动改版本号或打 Git 标签。
-
-## 首次配置
-
-工作流使用 npm 可信发布（GitHub OIDC）。首次配置需要一个有 `lmfpd` 发布权限的 npm 账号：
+从 [jacklilyhello/dubias](https://github.com/jacklilyhello/dubias) 的仓库根目录运行以下命令。构建会同步脱敏数据、检查类型、生成网页与双语文档，并打包代理。
 
 ```sh
-npm login
-bun run build:cli
-cd dist/fpd
-npm publish --access public --tag latest
-npm trust github lmfpd --repo Ikaleio/dubias \
-  --file publish-cli.yml --allow-publish --yes
+bun install --frozen-lockfile
+bun run typecheck
+bun run build
 ```
 
-可信发布者必须允许直接 `npm publish`。配置完成后，GitHub Actions 不需要保存 npm 令牌。依赖自动发布之前，先手动触发一次工作流，确认授权可用。
+`web/dist/` 是部署目录。检查 `docs/llms.txt`、`docs/llms-full.txt`、`docs/api/search` 和 `data/bundle.json`，它们与界面来自同一份源码。可以用 `bun run preview:pages` 在本机预览[部署结果](../deployment/index.mdx)。
 
-## SDK 发布
+## 上游同步
 
-四种 SDK 用同一个版本号。发版时先把 `sdk/rust/Cargo.toml` 和 `sdk/python/pyproject.toml` 的 `version` 改成新版本，提交后推送标签：
+[同步工作流](https://github.com/jacklilyhello/dubias/actions/workflows/sync-upstream.yml)每隔 **72 小时**检查一次上游。定时任务先读取上一次的检查时间，尚未满 72 小时就退出，不访问上游。GitHub 排队或延迟可能使实际检查稍晚。需要立即检查时，在 Actions 选择 **Run workflow**，分支选 `main`。
 
-```sh
-git tag sdk/v0.2.0 && git push origin sdk/v0.2.0
-```
+1. 以 `maintenance/upstream.sha` 记录的提交为起点，只取新增变更。
+2. 保留本仓库的站点配置、头像、工作流、部署文件和本地修改。不能安全合并的文件需要人工检查。
+3. 在只读任务中验证链接、页面内容和构建产物。写入任务会独立复算待提交的目录树，只推送与验证结果一致的版本。
 
-`.github/workflows/publish-sdk.yml` 先核对标签和两个版本号，跑 `typecheck` 和 `sdk:check`，然后分头发布：`lmfpd-sdk` 发到 npm，`lmfpd` 发到 crates.io 和 PyPI，三者都用可信发布，不保存令牌；Go 模块由工作流打上 `sdk/go/v0.2.0` 标签，并请求一次 Go 模块代理。npm 和 PyPI 发布前会在干净环境里安装刚打好的包试用一遍。已经发布的版本会被跳过，所以某个仓库失败后可以直接重跑失败的任务。
+没有变化时不会提交。出现冲突或检查失败时，先查看运行日志中列出的文件，核对需要保留的改动，再从 `main` 手动运行工作流。不要仅为跳过错误而推进版本记录。
 
-首次配置：npm 和 crates.io 的可信发布要求包已经存在，所以先手动发布一次再授权；PyPI 可以在发布前添加待定发布者（pending publisher）。
+## 命令行与 SDK
 
-| 仓库 | 配置 |
-| --- | --- |
-| npm | 手动发布一次后运行 `npm trust github lmfpd-sdk --repo Ikaleio/dubias --file publish-sdk.yml --allow-publish --yes` |
-| crates.io | 用 API 令牌手动 `cargo publish` 一次，再在 crate 设置的 Trusted Publishing 里添加仓库 `Ikaleio/dubias`、工作流 `publish-sdk.yml` |
-| PyPI | 在账号的 Publishing 页面为项目 `lmfpd` 添加 GitHub 发布者：仓库 `Ikaleio/dubias`，工作流 `publish-sdk.yml`，环境留空 |
+`bun run build:cli` 生成 `dist/fpd/`。`bun run build:sdk` 生成 TypeScript 包 `dist/lmfpd-sdk/`。改动参考数据或 SDK 时，运行 `bun run sdk:check` 比对 TypeScript、Rust、Go 和 Python 的离线结果。
 
-## SDK 数据镜像
-
-SDK 不内置参考数据，运行时先从 `https://lm.ikale.io/data/` 下载，失败再换国内镜像 `https://cdn.jsdmirror.com/npm/lmfpd-data@latest/`。镜像内容来自 npm 包 `lmfpd-data`。包里只有 `bundle.json` 和检测参数的压缩分块，目录结构和网站的 `/data/` 一样。
-
-`main` 上的参考数据、`sync-data.ts` 或打包脚本有变化时，`.github/workflows/publish-data.yml` 会重新打包。打出来的 `bundle.json` 和 npm 上的相同就跳过（手动运行时勾选 `force` 可以照常发布，比如只改了包信息，或者要让新建的可信发布配置完成首次验证）；不同就先用 TypeScript SDK 加载一遍，再用可信发布推到 npm。发布后工作流刷新 jsDelivr 的 `@latest` 缓存，并预热镜像上的分块。JSDMirror 会把 `@latest` 缓存几个小时；在仓库 Secrets 里设置 `JSDMIRROR_API_KEY`（在 [cache.jsdmirror.com](https://cache.jsdmirror.com/) 注册后签发）后，工作流也会立即刷新它。镜像没更新时，国内用户拿到的是上一版数据。
-
-首次配置和 CLI 一样，需要先手动发布一次，再授权工作流：
-
-```sh
-npm login
-bun run build:data-package
-cd dist/lmfpd-data
-npm publish --access public --tag latest
-npm trust github lmfpd-data --repo Ikaleio/dubias \
-  --file publish-data.yml --allow-publish --yes
-```
-
-## 网站与文档
-
-网站和文档随 Cloudflare Pages 的 Git 集成自动部署，GitHub Pages 由手动触发的工作流发布，见[部署](../deployment/index.mdx)。
+站点发布与软件包发布相互独立。默认关闭公共包仓库的发布任务。仅在拥有相应包名和发布权限，并配置好各平台的凭证后，才应启用这些任务。

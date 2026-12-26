@@ -1,3 +1,4 @@
+import { REPOSITORY_NAME, REPOSITORY_OWNER, REPOSITORY_URL } from '../../../shared/site'
 import { localizedUrl } from './urls'
 
 /** The docs prefix without a trailing slash, defined by `site.config.ts` through `vite.config.ts`. */
@@ -5,8 +6,8 @@ export const docsBase = import.meta.env.VITE_DOCS_BASE
 /** The detector sits one level above the docs, whatever sub-path the site is deployed under. */
 export const appUrl = `${docsBase.replace(/\/[^/]+$/, '')}/`
 export const siteOrigin = import.meta.env.VITE_SITE_ORIGIN
-export const repository = { user: 'Ikaleio', repo: 'dubias', branch: 'main', contentDir: 'docs/content/docs' }
-export const repositoryUrl = `https://github.com/${repository.user}/${repository.repo}`
+export const repository = { user: REPOSITORY_OWNER, repo: REPOSITORY_NAME, branch: 'main', contentDir: 'docs/content/docs' }
+export const repositoryUrl = REPOSITORY_URL
 
 const markdownUrl = localizedUrl(docsBase, 'llms.mdx')
 const imageUrl = localizedUrl(docsBase, 'og')

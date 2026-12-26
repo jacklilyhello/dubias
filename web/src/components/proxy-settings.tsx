@@ -7,9 +7,6 @@ import workerConfig from '../../../worker/wrangler.json'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldLabel, FieldTitle } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { SwitchRow } from '@/components/switch-row'
-import { allowsApiStats, apiHostname, useDetectionStats } from '@/lib/detection-stats'
-import { REPOSITORY_URL } from '@/lib/star'
 import { Segmented } from '@/components/segmented'
 import { useI18n } from '@/i18n'
 import { checkProxy, connectionSetting, parseProxyEndpoint, setConnectionSetting, type ConnectionSetting, type ProxyHealth } from '@/lib/route'
@@ -24,8 +21,6 @@ export function ProxySettings({ disabled, baseUrl }: { disabled: boolean; baseUr
   const { t } = useI18n()
   const [setting, setSetting] = useState(connectionSetting)
   const { mode, endpoint } = setting
-  const [detectionStats, setDetectionStats] = useDetectionStats()
-  const eligible = allowsApiStats(mode) && (!baseUrl.trim() || !!apiHostname(baseUrl))
   const [draft, setDraft] = useState(() => endpoint ?? '')
   const [touched, setTouched] = useState(false)
   const [health, setHealth] = useState<{ endpoint: string; result: ProxyHealth } | null>(null)
@@ -77,18 +72,6 @@ export function ProxySettings({ disabled, baseUrl }: { disabled: boolean; baseUr
         </div>
         <FieldDescription>{t(local ? 'proxy.localHelp' : `proxy.help.${mode}`)}</FieldDescription>
       </Field>
-      <SwitchRow
-        id="detection-stats"
-        label={t('api.detectionStats')}
-        help={eligible ? <>
-          {t('api.detectionStatsBefore')}
-          <a href={REPOSITORY_URL} target="_blank" rel="noopener noreferrer">{t('api.detectionStatsLink')}</a>
-          {t('api.detectionStatsAfter')}
-        </> : t('api.detectionStatsOff')}
-        checked={eligible && detectionStats}
-        onChange={setDetectionStats}
-        disabled={disabled || !eligible}
-      />
       {!local && mode === 'worker' && <div className="flex min-w-0 flex-col gap-2 md:col-span-2">
         <Field data-invalid={invalid || undefined}>
           <FieldLabel htmlFor="proxy-worker-url">{t('proxy.workerUrl')}</FieldLabel>

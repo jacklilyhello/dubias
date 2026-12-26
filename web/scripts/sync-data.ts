@@ -42,7 +42,13 @@ for (const { batch, sample } of referenceSamples(batches)) {
 if (efforts.size !== bank.models.length || bank.models.some((model: BankModel) => efforts.get(model.id)?.length !== model.response_count)) {
   throw new Error('参考样本数与派生库不匹配，不能发布。')
 }
-const references = batches.map(batch => JSON.stringify(redactPrivateMetadata(batch))).join('\n') + '\n'
+const references = batches.map(batch => {
+  const entry = redactPrivateMetadata(batch)
+  if (entry.imported_from) {
+    entry.imported_from = { file: null, sha256: entry.imported_from.sha256, commit: entry.imported_from.commit }
+  }
+  return JSON.stringify(entry)
+}).join('\n') + '\n'
 const detectorBytes = await readFile('data/shared_detector.bin')
 const detector = decodeDetector(detectorBytes)
 const tokenizerBankText = await readFile('data/tokenizer_bank.json', 'utf8')

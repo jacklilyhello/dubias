@@ -1,5 +1,7 @@
 import type { Analysis } from '@lmfpd/shared/types'
 import type { I18n } from '@/i18n'
+import brandLogo from '@/assets/branding/logo.webp'
+import { BYLINE, SITE_HOST } from '../../../shared/site'
 
 export const isUncertain = (result: Analysis) =>
   (result.results[0]?.probability ?? null) === null
@@ -11,7 +13,9 @@ function cssVar(name: string) {
 /** design.md「导出图片」：1200px 宽、2x、当前主题色；不含凭据、请求地址和用户输入的原文。 */
 export async function exportResultImage(result: Analysis, i18n: I18n): Promise<void> {
   if (!result.results.length) throw new Error('No scored candidates')
-  await document.fonts.ready
+  const avatar = new Image()
+  avatar.src = brandLogo
+  await Promise.all([document.fonts.ready, avatar.decode().catch(() => undefined)])
   const scale = 2, width = 1200, pad = 64, rowH = 56
   const rows = result.results.slice(0, 5)
   const height = pad + 40 + 32 + 160 + 24 + rows.length * rowH + 24 + 32 + pad
@@ -34,10 +38,24 @@ export async function exportResultImage(result: Analysis, i18n: I18n): Promise<v
   ctx.fillRect(0, 0, width, height)
 
   let y = pad
-  ctx.fillStyle = c.mutedFg
-  ctx.font = font(14, 500)
   ctx.textBaseline = 'top'
-  ctx.fillText(i18n.t('app.name'), pad, y)
+  const hasAvatar = avatar.naturalWidth > 0
+  if (hasAvatar) {
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(pad + 16, y + 6, 16, 0, 2 * Math.PI)
+    ctx.clip()
+    ctx.drawImage(avatar, pad, y - 10, 32, 32)
+    ctx.restore()
+  }
+  const titleX = pad + (hasAvatar ? 42 : 0)
+  ctx.fillStyle = c.fg
+  ctx.font = font(16, 600)
+  ctx.fillText(i18n.t('app.name'), titleX, y - 10)
+  ctx.fillStyle = c.mutedFg
+  ctx.font = font(13)
+  ctx.fillText(`${BYLINE} · ${SITE_HOST}`, titleX, y + 10)
+  ctx.font = font(14, 500)
   const dateText = i18n.date(new Date())
   ctx.textAlign = 'right'
   ctx.fillText(dateText, width - pad, y)

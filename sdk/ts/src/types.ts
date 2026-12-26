@@ -116,10 +116,8 @@ export interface LoadOptions {
 }
 
 /**
- * Data sources, tried in order. The mirror is JSDMirror, a jsDelivr mirror in mainland China, serving the `lmfpd-data`
- * npm package, which has the same layout as the site's `/data/`.
+ * Default source for this build. Callers can supply their own ordered list.
  */
 export const DEFAULT_DATA_URLS: readonly string[] = [
-  'https://lm.ikale.io/data/',
-  'https://cdn.jsdmirror.com/npm/lmfpd-data@latest/',
+  'https://dubias.lily.lat/data/',
 ]

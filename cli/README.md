@@ -1,23 +1,12 @@
 # Dubias CLI
 
-Dubias uses Ink for live detection, standalone tokenizer probing, reference collection, and enrollment. The published package runs with Node.js 22+ or Bun 1.5.0+ and does not require a repository checkout. Detection shows candidate rankings and repeated results; collection shows setup, request progress, saved evidence, and enrollment previews. Compatible terminals display `lm.ikale.io` as a clickable link in the detection header.
+The Dubias command line runs fingerprint detection, tokenizer probes and reference collection from [Lily’s repository](https://github.com/jacklilyhello/dubias). Run commands with Bun 1.5.0 from the repository root. Use `bun run fpd --help` to inspect the options without calling a model.
 
-The full documentation, in English and Chinese, is at [lm.ikale.io/docs/en/cli](https://lm.ikale.io/docs/en/cli).
-
-## Run from npm
-
-```sh
-npx lmfpd@latest --baseurl https://api.example.com/v1 --apikey sk-xxx --model gpt-6-astra
-npx lmfpd@latest -b https://api.example.com/v1 -k sk-xxx -m gpt-6-astra -p 3 -n 5
-npx lmfpd@latest -b https://api.example.com/v1 -k sk-xxx -m gpt-6-astra --count 1 -r 0
-npx lmfpd@latest --help
-```
-
-With Bun and no Node.js installation, use `bunx --bun lmfpd@latest --help`. The runner downloads the package when needed. The package includes the detection algorithms, reference bank, and detector parameters. It requires no repository checkout. The installed executable is named `fpd`.
+The full documentation, in English and Chinese, is at [dubias.lily.lat/docs/en/cli](https://dubias.lily.lat/docs/en/cli).
 
 ## Run from source
 
-From the `projects/` directory:
+Clone the repository and open its root directory.
 
 ```sh
 bun install --frozen-lockfile
@@ -81,18 +70,9 @@ On Windows, `--codex-cli` requires an explicit path to the native `codex.exe`; n
 
 The last `agent_message` is scored. Non-fatal warning items (`type: "error"` with `severity: "warning"`) are ignored; tool calls, unknown items, errors, nonzero exits, and incomplete turns are rejected. Relaxed mode trims excess integers after completion rather than stopping a stream at the requested count. The timeout covers the whole child process, including Codex's own connection retries. Reports identify `request.transport` as `codex-cli` and save the Codex thread ID as `transportSessionId`; an unobservable `responseModel` is not inferred. The original rollout is under `$CODEX_HOME/sessions/` (default `~/.codex/sessions/`). These results describe the Codex environment and should not be treated as controlled bare-API samples.
 
-## Update notifications
+## Updates
 
-Published releases check for updates in the background during interactive detection. The CLI queries npm, [npmmirror](https://github.com/cnpm/cnpm), and Tencent Cloud concurrently with a shared three-second deadline. It selects the highest valid version returned before detection ends or the deadline expires. Slow, unavailable, or outdated mirrors do not prevent another source from supplying an update. Requests contain no model credentials, prompts, or results.
-
-The check never delays detection or waits at exit. If an update is already known when detection finishes, the TUI shows one notice below the results. Otherwise, it cancels the check silently. Network errors do not change the detection result or exit code. The CLI only suggests a command; it does not install updates automatically.
-
-The command follows the detected installer: Bun, npm, pnpm, or Yarn. Global and project installations receive the corresponding update command. Project commands target the installation directory. Temporary runners receive a `bunx`, `npx`, `pnpm dlx`, or `yarn dlx` command pinned to the new version, avoiding a cached `latest` alias. Installation paths and package metadata take precedence over the runtime. If the installer is unknown, the notice offers `bunx` to run the new version.
-
-Results are cached in the operating system's cache directory under `lmfpd/update.json`. If any source succeeds, the result lasts six hours. If all sources fail, the check retries after one hour. Installing another version resets the check. Source runs, prerelease builds, help, offline analysis, JSON output, redirected output, and CI skip update checks.
-
-Use `--no-update-check` or set `FPD_NO_UPDATE_CHECK=1` to disable the feature.
-
+Run `git pull --ff-only` followed by `bun install --frozen-lockfile` to update a clean checkout.
 ## Sampling behavior
 
 Each round generates `--count` random challenges from the shared challenge generator (default: three). Use `--count 1 -r 0` for one sampling request per round. `-p 1` serializes the requests and `-n 1` runs one round. The CLI interface, help, and local error messages use English.
@@ -136,7 +116,7 @@ Exit codes: `0` when all requested rounds produce a ranking, `1` for invalid inp
 Run the probe on its own with `fpd tokenizer`. It uses the same algorithm and tokenizer bank as the website, shows candidate probabilities and per-request counts, and supports JSON output and offline replay:
 
 ```sh
-# From projects/ in the source checkout
+# From the repository root in the source checkout
 bun run fpd tokenizer -b https://api.example.com/v1 -k sk-xxx -m deepseek-v4-pro -a cc --output tokenizer.json
 bun run fpd tokenizer --input tokenizer.json --json
 ```
@@ -149,9 +129,9 @@ You can also run the tokenizer probe beside number detection:
 
 ```sh
 # Detect and run the tokenizer probe
-npx lmfpd@latest -b https://api.example.com/v1 -k sk-xxx -m deepseek-v4-pro -a cc --tokenizer
+bun run fpd -b https://api.example.com/v1 -k sk-xxx -m deepseek-v4-pro -a cc --tokenizer
 # Read a saved probe again offline; no requests and no --tokenizer
-npx lmfpd@latest --input result.json --json
+bun run fpd --input result.json --json
 ```
 
 The tokenizer probe is off by default. With `--tokenizer`, the CLI sends short requests beside the first round and reads the input token count from the usage of each response. A probe usually sends about 12 requests and at most `--max-probes` + 2 (22 by default). APIs that bill per request bill these requests. If `--parallel` is above 1, four requests run at a time. Otherwise, one request runs at a time. Each request has a 90-second deadline. Messages requests limit the output to 16 tokens. The other protocols set no output limit, like sample requests.
@@ -195,23 +175,10 @@ In this repository, output defaults to `runs/`; elsewhere it defaults to `./fpd-
 
 An interrupted enrollment is validated during preview without applying it. Confirmed enrollment completes the prepared transaction before importing new samples. Unexpected changes outside that transaction are never overwritten.
 
-Reference JSONL contains one version-1 batch per line, with shared metadata and a `samples` array. Old row and collection-manifest formats are rejected. Enrollment rebuilds the chosen bank but does not silently retrain its detector; detection with that bank fails until the detector is retrained. Run `fpd retrain --data-dir DIR` after enrollment to fit and export a matching ranker and confidence calibration. Training and calibration run in a TypeScript worker with the bundled JavaScript numerical library. Node or Bun is sufficient. The command does not call a model API or use holdout data. Fitting runs in memory and keeps no training records or backup of the previous detector; it replaces `DIR/shared_detector.bin` only after nested calibration validation passes. Failed fitting or validation leaves the previous detector intact. The package's bundled bank stays read-only. See [Sampling and resuming](https://lm.ikale.io/docs/en/cli/sampling) and [Enrollment and retraining](https://lm.ikale.io/docs/en/cli/enroll) for the full workflow.
+Reference JSONL contains one version-1 batch per line, with shared metadata and a `samples` array. Old row and collection-manifest formats are rejected. Enrollment rebuilds the chosen bank but does not silently retrain its detector; detection with that bank fails until the detector is retrained. Run `fpd retrain --data-dir DIR` after enrollment to fit and export a matching ranker and confidence calibration. Training and calibration run in a TypeScript worker with the bundled JavaScript numerical library. Node or Bun is sufficient. The command does not call a model API or use holdout data. Fitting runs in memory and keeps no training records or backup of the previous detector; it replaces `DIR/shared_detector.bin` only after nested calibration validation passes. Failed fitting or validation leaves the previous detector intact. The package's bundled bank stays read-only. See [Sampling and resuming](https://dubias.lily.lat/docs/en/cli/sampling) and [Enrollment and retraining](https://dubias.lily.lat/docs/en/cli/enroll) for the full workflow.
 
-## Package builds and automatic publication
+## Local package
 
 `bun run build:cli` creates `dist/fpd/`. It bundles CLI commands, the fixed collection suite, shared algorithms, the bank worker, and product-local offline fitting modules. It copies the public reference bank and detector parameters and pins installed runtime dependency versions. Raw collection records are not packaged. Sampling, enrollment, and offline retraining work under Node or Bun outside the checkout. Training code and its numerical dependencies are bundled into the CLI.
 
-The `Publish Dubias CLI` workflow runs on `main` when CLI, shared algorithms, reference data, dependencies, or release configuration change. It also supports manual dispatch. Each build uses `0.0.<Unix time in milliseconds>` as its version and publishes the `latest` tag. No manual version bump or Git tag is required. Release jobs run sequentially, verify a clean installation outside the checkout, and check the npm tag after publishing.
-
-The workflow uses npm trusted publishing with GitHub OIDC. Initial setup requires an npm account with permission to publish `lmfpd`:
-
-```sh
-npm login
-bun run build:cli
-cd dist/fpd
-npm publish --access public --tag latest
-npm trust github lmfpd --repo Ikaleio/dubias \
-  --file publish-cli.yml --allow-publish --yes
-```
-
-The trusted publisher must allow direct `npm publish`. After setup, GitHub Actions needs no stored npm token. Dispatch the workflow once to verify this authorization before relying on automatic releases.
+Registry publishing is disabled by default. This site uses the source in the linked repository.

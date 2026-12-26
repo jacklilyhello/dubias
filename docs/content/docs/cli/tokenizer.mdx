@@ -12,10 +12,10 @@ icon: Binary
 
 ```sh
 # 独立探测并保存报告
-npx lmfpd@latest tokenizer -b https://api.example.com/v1 -k sk-xxx -m deepseek-v4-pro -a cc --output tokenizer.json
+bun run fpd tokenizer -b https://api.example.com/v1 -k sk-xxx -m deepseek-v4-pro -a cc --output tokenizer.json
 
 # 离线重新计算，也可以读取网页导出或带分词器结果的检测报告
-npx lmfpd@latest tokenizer --input tokenizer.json --json
+bun run fpd tokenizer --input tokenizer.json --json
 ```
 
 仓库内从 `projects/` 运行 `bun run fpd tokenizer [参数]`。连接参数沿用 `BASE_URL`、`API_KEY`、`MODEL`，命令行参数优先。独立命令加载分词器库，发送分词器探测请求，不需要数字指纹取样或排名器。
@@ -43,8 +43,8 @@ npx lmfpd@latest tokenizer --input tokenizer.json --json
 ## 随数字指纹检测一起探测
 
 ```sh
-npx lmfpd@latest -b https://api.example.com/v1 -k sk-xxx -m deepseek-v4-pro -a cc --tokenizer
-npx lmfpd@latest --input result.json --json
+bun run fpd -b https://api.example.com/v1 -k sk-xxx -m deepseek-v4-pro -a cc --tokenizer
+bun run fpd --input result.json --json
 ```
 
 下面说明默认检测命令的 `--tokenizer` 选项及其报告。

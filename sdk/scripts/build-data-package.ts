@@ -1,6 +1,4 @@
-// Builds dist/lmfpd-data, the npm package that JSDMirror (cdn.jsdmirror.com) mirrors for the SDKs. It holds bundle.json
-// and the detector chunks it lists, in the same layout as the site's /data/. .github/workflows/publish-data.yml runs it
-// and publishes the result whenever the data changes on main.
+// Optional package for distributing the detector separately from the site.
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -25,8 +23,8 @@ await Promise.all([
   copyFile(resolve(root, 'LICENSE'), resolve(destination, 'LICENSE')),
   writeFile(resolve(destination, 'package.json'), JSON.stringify({
     name: 'lmfpd-data', version, description: `lmfpd reference data built ${bundle.built_at}, mirrored for the lmfpd SDKs`,
-    license: 'MIT', homepage: 'https://lm.ikale.io',
-    repository: { type: 'git', url: 'git+https://github.com/Ikaleio/dubias.git' },
+    license: 'MIT', homepage: 'https://dubias.lily.lat',
+    repository: { type: 'git', url: 'git+https://github.com/jacklilyhello/dubias.git' },
     files: ['bundle.json', 'chunks', 'LICENSE'],
   }, null, 2) + '\n'),
 ])

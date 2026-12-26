@@ -1,3 +1,5 @@
+import avatar from '../../../web/src/assets/branding/logo.webp?inline'
+
 export type OgPage = {
   title: string
   description: string | null
@@ -85,12 +87,10 @@ export function PixelFingerprint({ size, cell, tw = '' }: { size: number; cell: 
   return <PixelCells cells={fingerprintCells(size)} columns={size} rows={size} cell={cell} tw={tw} />
 }
 
-export function Brand({ byline, scale, avatar }: { byline: string; scale: number; avatar?: string }) {
+export function Brand({ byline, scale }: { byline: string; scale: number }) {
   return (
     <div tw="flex items-center" style={{ gap: 8 * scale }}>
-      {avatar
-        ? <img src={avatar} width={32 * scale} height={32 * scale} alt="" />
-        : <PixelFingerprint size={16} cell={2 * scale} tw="text-fd-muted-foreground" />}
+      <img src={avatar} width={32 * scale} height={32 * scale} style={{ borderRadius: 16 * scale }} alt="" />
       <div tw="flex flex-col">
         <span tw="whitespace-nowrap" style={{ fontFamily: 'var(--font-brand-title)', fontSize: 14 * scale, lineHeight: 1.25, fontWeight: 500 }}>Dubias</span>
         <span tw="text-fd-foreground/70" style={{ fontFamily: 'var(--font-brand-byline)', fontSize: 12 * scale, lineHeight: `${16 * scale}px` }}>{byline}</span>

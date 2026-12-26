@@ -10,7 +10,7 @@ You need a Cloudflare account, and the free plan is enough. The "Deploy to Cloud
 
 The Worker code is a single file, `worker/main.js`, with no dependencies, so you can read it before you deploy.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Ikaleio/dubias/tree/main/worker)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/jacklilyhello/dubias/tree/main/worker)
 
 ## Choose how to deploy
 
@@ -34,7 +34,7 @@ All three methods deploy the same code. They differ in whether you need a GitHub
   <Tab value="Wrangler">
     This suits developers who are comfortable on the command line. Clone this repository, run `bun install`, then run `bun run deploy:worker` from the repository root. Wrangler is Cloudflare's command-line tool; it deploys according to `worker/wrangler.json` and, on the first run, walks you through signing in to Cloudflare.
 
-    For local testing, use `bun run dev:worker`. The Worker then runs at `http://127.0.0.1:8787`, and you can enter that address as the Worker address in the web app. This command lets `http://127.0.0.1:5173` (`bun run dev`), `http://127.0.0.1:4173` (`bun run preview`) and `https://lm.ikale.io` call the Worker.
+    For local testing, use `bun run dev:worker`. The Worker then runs at `http://127.0.0.1:8787`, and you can enter that address as the Worker address in the web app. This command lets `http://127.0.0.1:5173` (`bun run dev`), `http://127.0.0.1:4173` (`bun run preview`) and `https://dubias.lily.lat` call the Worker.
   </Tab>
 </Tabs>
 
@@ -46,17 +46,17 @@ If the check asks you to add the origin of the current page to `ALLOWED_ORIGINS`
 
 ## Set ALLOWED_ORIGINS [#allowed-origins]
 
-`ALLOWED_ORIGINS` decides which web pages may call your Worker. Its default is `https://lm.ikale.io`, so if you use your Worker only on `lm.ikale.io`, you need to change nothing. If you deploy the web app yourself, or want to use the Worker from another site, add the origin of that page. A URL copied from the address bar works too: the Worker keeps only its origin and ignores the path and letter case.
+`ALLOWED_ORIGINS` decides which web pages may call your Worker. Its default is `https://dubias.lily.lat`, so if you use your Worker only on `dubias.lily.lat`, you need to change nothing. If you deploy the web app yourself, or want to use the Worker from another site, add the origin of that page. A URL copied from the address bar works too: the Worker keeps only its origin and ignores the path and letter case.
 
 An origin is the scheme, domain, and port part of a URL, without the path. Write it like this:
 
 | Page address | Origin to enter |
 | --- | --- |
 | `https://example.com/app/index.html` | `https://example.com` |
-| `https://alice.github.io/dubias/` (a GitHub Pages project site) | `https://alice.github.io`, without the repository name |
+| `https://dubias.lily.lat/docs/` (the documentation) | `https://dubias.lily.lat`, without the path |
 | `http://127.0.0.1:5173/` (a local dev server; the port varies) | `http://127.0.0.1:5173` |
 
-Separate several origins with commas, for example `https://lm.ikale.io,https://alice.github.io`. `*` allows any page, which is best not to leave on.
+Separate several origins with commas, for example `https://dubias.lily.lat,http://127.0.0.1:5173`. `*` allows any page, which is best not to leave on.
 
 Where you change it depends on how you deployed:
 
@@ -65,7 +65,7 @@ Where you change it depends on how you deployed:
     Edit `vars.ALLOWED_ORIGINS` in `wrangler.json` of the new repository and commit. Cloudflare redeploys automatically, and the new value stays in effect. Do not change it only in the dashboard: a value changed under Settings → Variables and Secrets in the dashboard is overwritten by `wrangler.json` on the next deploy. If you entered a value on the setup page, check it against `wrangler.json` in the new repository after deploying.
   </Tab>
   <Tab value="Open in the Playground">
-    The Playground takes only the code and the compatibility settings and leaves out the variables in `wrangler.json`, so the Worker uses the default `https://lm.ikale.io`. To allow other origins, open the Worker in the Cloudflare dashboard, go to Settings → Variables and Secrets, and add a variable named `ALLOWED_ORIGINS`.
+    The Playground takes only the code and the compatibility settings and leaves out the variables in `wrangler.json`, so the Worker uses the default `https://dubias.lily.lat`. To allow other origins, open the Worker in the Cloudflare dashboard, go to Settings → Variables and Secrets, and add a variable named `ALLOWED_ORIGINS`.
   </Tab>
   <Tab value="Wrangler">
     Edit `vars.ALLOWED_ORIGINS` in `worker/wrangler.json` of your clone, then run `bun run deploy:worker`. A value changed in the dashboard is overwritten on the next deploy as well.

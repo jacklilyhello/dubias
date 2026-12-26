@@ -1,9 +1,23 @@
 ---
-title: Design spec
-description: Page composition, fonts and colors, motion, copy formats, and available primitives of the detector website, the docs, and the preview images, for anyone changing the interface.
+title: Interface design
+description: Shared identity and navigation across the detector, reference library and documentation, with checks for small screens.
 icon: Palette
 ---
 
-To change the design spec, edit `web/design.md` in the repository. This page shows its contents. The spec is written in Chinese with the project's `ikadesign3` skill (`.agents/skills/ikadesign3/`), and it covers presentation only: features, fields, and thresholds come from the code. `[MUST]` marks a hard requirement. `[SHOULD]` marks the default, and items noted 决策 (decision) give their reason. `[UNCONFIRMED]` marks an inference that nobody has confirmed yet, with its source.
+## Identity and navigation
 
-<include>../../../../web/design.md</include>
+The [detector](https://dubias.lily.lat/) and the docs use the same square avatar, Dubias title and `by Lily` credit. Select the avatar or credit to visit [Lily’s homepage](https://www.lily.lat/). Use the navigation links to move between the detector, library and docs. GitHub links open [jacklilyhello/dubias](https://github.com/jacklilyhello/dubias).
+
+The source image is `web/public/branding/logo.png`. The header, favicons, home screen icon and social previews use local versions of this image. Check the edges and contrast against both themes when replacing it.
+
+## Detector and library
+
+In manual mode each reply sits with its prompt. API mode groups the endpoint, model, protocol and connection controls. Keep validation and progress feedback near the relevant control. Aligned numbers and bars show ranking, with color as a secondary cue. Reference tables become single-column lists on small screens.
+
+## Before release
+
+1. Open the detector and both language editions of the docs in a fresh browser. Check that the page is usable immediately and the disclaimer remains accessible through the footer.
+2. Switch themes and languages. Check keyboard focus, wrapping on narrow screens, menus and search.
+3. Export a result and inspect the domain, avatar and interpretation note. Check the link preview of a documentation page as well.
+
+See the [full interface guidelines](https://github.com/jacklilyhello/dubias/blob/main/web/design.md) in the repository.

@@ -10,40 +10,35 @@ SDK 安装包里不带参考数据。评分要用的检测参数 `shared_detecto
 
 ```ts tab="TypeScript"
 await loadDetector()                                          // 默认来源和默认缓存
-await loadDetector({ source: 'https://mirror.example.com/lmfpd/', cache: './lmfpd.bin', ttl: 3600 })
+await loadDetector({ source: 'https://dubias.lily.lat/data/', cache: './lmfpd.bin', ttl: 3600 })
 await loadDetector({ source: './data' })                      // 本地目录，不联网
 ```
 
 ```rust tab="Rust"
 Detector::load(&LoadOptions::default())?;
 Detector::load(&LoadOptions {
-    sources: vec!["https://mirror.example.com/lmfpd/".into()], cache: "./lmfpd.bin".into(), ttl: 3600.0,
+    sources: vec!["https://dubias.lily.lat/data/".into()], cache: "./lmfpd.bin".into(), ttl: 3600.0,
 })?;
 Detector::load(&LoadOptions { sources: vec!["./data".into()], ..Default::default() })?;
 ```
 
 ```go tab="Go"
 lmfpd.Load(ctx, lmfpd.LoadOptions{})
-lmfpd.Load(ctx, lmfpd.LoadOptions{Sources: []string{"https://mirror.example.com/lmfpd/"}, Cache: "./lmfpd.bin", TTL: time.Hour})
+lmfpd.Load(ctx, lmfpd.LoadOptions{Sources: []string{"https://dubias.lily.lat/data/"}, Cache: "./lmfpd.bin", TTL: time.Hour})
 lmfpd.Load(ctx, lmfpd.LoadOptions{Sources: []string{"./data"}})
 ```
 
 ```python tab="Python"
 lmfpd.load()
-lmfpd.load("https://mirror.example.com/lmfpd/", cache="./lmfpd.bin", ttl=3600)
+lmfpd.load("https://dubias.lily.lat/data/", cache="./lmfpd.bin", ttl=3600)
 lmfpd.load("./data")
 ```
 
 ## 数据来源
 
-默认按顺序尝试两个来源（`DEFAULT_DATA_URLS`）：
+四种 SDK 的默认来源都是 [dubias.lily.lat/data/](https://dubias.lily.lat/data/bundle.json)。这里的 `bundle.json` 与网站一起部署，列出了检测器的版本和各个分块。
 
-| 顺序 | 地址 | 说明 |
-| --- | --- | --- |
-| 1 | `https://lm.ikale.io/data/` | 检测网站的公开数据，网站部署后立即更新 |
-| 2 | `https://cdn.jsdmirror.com/npm/lmfpd-data@latest/` | 国内镜像，内容来自 npm 包 `lmfpd-data`，维护者发布新版后更新 |
-
-一个来源出错（连不上、HTTP 错误或者数据读不出来），就换下一个。也可以传入自己的地址或地址列表，比如内网镜像。每个地址都要以 `/` 结尾，目录结构和下面一样。
+可以显式指定自己的来源。多个地址按顺序尝试，连接、HTTP 或解析失败后再尝试下一项。每个远程地址以 `/` 结尾，目录结构见下文。
 
 只传一个来源、而且它不是 `http://` 或 `https://` 开头时，SDK 把它当作本地目录，读取里面的 `unified_bank.json` 和 `shared_detector.bin`，不联网，也不读写缓存。可以用的目录有仓库里的 `data/`，以及 `fpd retrain --data-dir DIR` 写出的自定义参考库目录，见[入库与重训](../cli/enroll.mdx)。
 

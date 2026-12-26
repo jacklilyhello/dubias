@@ -3,14 +3,14 @@
 Language-model fingerprint detection: offline scoring of saved replies, challenge generation, and one-round live
 detection. Native port of the TypeScript SDK; results match it within 1e-9 (see `sdk/conformance`).
 
-Documentation: https://lm.ikale.io/docs/en/sdk
+Documentation: https://dubias.lily.lat/docs/en/sdk
 
 ## Install and build
 
 ```sh
-cargo add lmfpd           # in your project
+cargo add lmfpd --path /path/to/dubias/sdk/rust
 cargo build --release     # in sdk/rust
-# conformance check, from projects/
+# conformance check, from the repository root
 cargo run --release --manifest-path sdk/rust/Cargo.toml --example conformance -- "$PWD/sdk/conformance" "$PWD/data"
 ```
 
@@ -20,10 +20,9 @@ Every call is blocking.
 
 `Detector::load(&LoadOptions)` is the only entry point. `LoadOptions` has three fields:
 
-- `sources: Vec<String>`, default `DEFAULT_DATA_URLS`. The defaults are `https://lm.ikale.io/data/`, then the
-  mainland-China mirror `https://cdn.jsdmirror.com/npm/lmfpd-data@latest/`, tried in order. A single source that is
+- `sources: Vec<String>` defaults to `https://dubias.lily.lat/data/`. A single source that is
   not an `http(s)://` URL is a local directory holding `unified_bank.json` and `shared_detector.bin`, such as
-  `projects/data` or a `fpd retrain --data-dir` output. A local directory is read as is, with no cache and no network.
+  `dubias/data` or a `fpd retrain --data-dir` output. A local directory is read as is, with no cache and no network.
 - `cache: PathBuf`, default `<OS cache dir>/lmfpd/data.bin`. The OS cache dir is `$XDG_CACHE_HOME`,
   `~/Library/Caches`, `%LOCALAPPDATA%`, or `~/.cache`. The cache is one file holding `bundle.json` and the detector.
   Its modification time records the last check.

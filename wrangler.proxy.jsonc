@@ -1,10 +1,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "lm-fingerpoint-proxy",
+  "name": "dubias-lily-proxy",
   "main": "api/proxy.ts",
   "compatibility_date": "2026-09-22",
   "compatibility_flags": ["enable_request_signal"],
-  "routes": [{ "pattern": "lm.ikale.io/api/proxy", "zone_name": "ikale.io" }],
+  "routes": [{ "pattern": "dubias.lily.lat/api/proxy", "zone_name": "lily.lat" }],
   "workers_dev": false,
   "preview_urls": false
 }

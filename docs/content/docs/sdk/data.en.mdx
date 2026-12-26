@@ -10,40 +10,35 @@ A load takes three settings: where the data comes from (`source`), where downloa
 
 ```ts tab="TypeScript"
 await loadDetector()                                          // default sources and cache
-await loadDetector({ source: 'https://mirror.example.com/lmfpd/', cache: './lmfpd.bin', ttl: 3600 })
+await loadDetector({ source: 'https://dubias.lily.lat/data/', cache: './lmfpd.bin', ttl: 3600 })
 await loadDetector({ source: './data' })                      // local folder, no network
 ```
 
 ```rust tab="Rust"
 Detector::load(&LoadOptions::default())?;
 Detector::load(&LoadOptions {
-    sources: vec!["https://mirror.example.com/lmfpd/".into()], cache: "./lmfpd.bin".into(), ttl: 3600.0,
+    sources: vec!["https://dubias.lily.lat/data/".into()], cache: "./lmfpd.bin".into(), ttl: 3600.0,
 })?;
 Detector::load(&LoadOptions { sources: vec!["./data".into()], ..Default::default() })?;
 ```
 
 ```go tab="Go"
 lmfpd.Load(ctx, lmfpd.LoadOptions{})
-lmfpd.Load(ctx, lmfpd.LoadOptions{Sources: []string{"https://mirror.example.com/lmfpd/"}, Cache: "./lmfpd.bin", TTL: time.Hour})
+lmfpd.Load(ctx, lmfpd.LoadOptions{Sources: []string{"https://dubias.lily.lat/data/"}, Cache: "./lmfpd.bin", TTL: time.Hour})
 lmfpd.Load(ctx, lmfpd.LoadOptions{Sources: []string{"./data"}})
 ```
 
 ```python tab="Python"
 lmfpd.load()
-lmfpd.load("https://mirror.example.com/lmfpd/", cache="./lmfpd.bin", ttl=3600)
+lmfpd.load("https://dubias.lily.lat/data/", cache="./lmfpd.bin", ttl=3600)
 lmfpd.load("./data")
 ```
 
 ## Sources
 
-The SDKs try two sources in order (`DEFAULT_DATA_URLS`):
+All four SDKs default to [dubias.lily.lat/data/](https://dubias.lily.lat/data/bundle.json). The site publishes `bundle.json` with the detector version and the names of its compressed parts.
 
-| Order | URL | Notes |
-| --- | --- | --- |
-| 1 | `https://lm.ikale.io/data/` | The detection website's public data, updated when the website deploys |
-| 2 | `https://cdn.jsdmirror.com/npm/lmfpd-data@latest/` | A mirror in mainland China that serves the npm package `lmfpd-data`; updated when the maintainers publish a new version |
-
-When a source fails (no connection, an HTTP error, or data that cannot be read), the SDK tries the next one. You can pass your own URL or list of URLs, such as an internal mirror. Each URL must end with `/` and serve the layout below.
+You can specify other sources explicitly. When given a list, the loader tries the next URL after a connection, HTTP or decoding error. End each remote URL with `/` and use the directory layout below.
 
 When you pass a single source that does not start with `http://` or `https://`, the SDK treats it as a local folder and reads its `unified_bank.json` and `shared_detector.bin`, with no network access and no cache. Usable folders are `data/` in the repository and a custom reference bank written by `fpd retrain --data-dir DIR`; see [Enrollment and retraining](../cli/enroll.mdx).
 

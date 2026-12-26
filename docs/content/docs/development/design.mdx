@@ -1,9 +1,23 @@
 ---
-title: 设计规范
-description: 检测网站、文档站和预览图片的页面构图、字体与颜色、动效、文案格式和可用原语，供修改界面时对照。
+title: 界面设计
+description: 检测页、样本库和文档怎样共用 Lily 的站点标识，以及在桌面和手机上检查界面的方法。
 icon: Palette
 ---
 
-修改设计规范时编辑仓库里的 `web/design.md`，本页会显示它的内容。规范按项目里的 `ikadesign3` skill（`.agents/skills/ikadesign3/`）编写，只规定呈现方式；功能、字段和阈值以代码为准。`[MUST]` 是硬性要求；`[SHOULD]` 是默认做法，标有“决策”的条目附有依据；`[UNCONFIRMED]` 是尚未确认的推断，附有来源。
+## 品牌与导航
 
-<include>../../../../web/design.md</include>
+[检测页](https://dubias.lily.lat/)和文档共用方形头像、Dubias 标题与 `by Lily` 署名。选择头像或署名会打开 [Lily 的主页](https://www.lily.lat/)。站内切换请使用检测、样本库和文档导航。GitHub 入口指向 [jacklilyhello/dubias](https://github.com/jacklilyhello/dubias)。
+
+主图存放在 `web/public/branding/logo.png`。顶栏、小图标、添加到主屏幕的图标和分享预览使用同一张图的本地版本。修改时一起核对浅色和深色背景下的边缘与对比度。
+
+## 检测与样本
+
+手动模式把每条挑战和对应回答放在一起。API 模式把地址、模型、协议与连接方式集中管理。选项、校验提示和加载状态靠近它们控制的内容。模型排名使用对齐的数值和进度条，颜色只辅助表达状态。样本库在宽屏上使用表格，在手机上用单列列表保留主要信息。
+
+## 发布前检查
+
+1. 在新浏览器中分别打开检测页和中英文文档，确认首屏可以直接操作，页脚可访问免责声明。
+2. 切换明暗主题和语言，检查键盘焦点、窄屏换行、菜单与文档搜索。
+3. 导出一张检测结果图，核对站点域名、头像和结果说明，并检查文档链接预览。
+
+详见仓库中的[完整界面规范](https://github.com/jacklilyhello/dubias/blob/main/web/design.md)。

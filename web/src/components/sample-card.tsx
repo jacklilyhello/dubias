@@ -19,8 +19,6 @@ import type { Throughput } from '@lmfpd/shared/throughput'
 export interface SampleUI {
   text: string
   state: 'idle' | SampleState
-  /** Set only for replies collected through the site proxy with domain statistics enabled. */
-  apiHost?: string
   draftText?: string
   errorCode?: ErrorCode
   httpStatus?: number
@@ -72,13 +70,11 @@ interface SampleCardProps {
   onResample: () => void
   onStop: () => void
   onShowError: () => void
-  onCopied?: () => void
-  poll?: ReactNode
   onCollapse?: () => void
   anomalous?: boolean
 }
 
-export function SampleCard({ index, challenge, sample, mode, canSample, locked, onChange, onResample, onStop, onShowError, onCopied, poll, onCollapse, anomalous }: SampleCardProps) {
+export function SampleCard({ index, challenge, sample, mode, canSample, locked, onChange, onResample, onStop, onShowError, onCollapse, anomalous }: SampleCardProps) {
   const i18n = useI18n()
   const { t, number } = i18n
   const replyId = useId()
@@ -102,7 +98,7 @@ export function SampleCard({ index, challenge, sample, mode, canSample, locked, 
   )
   const min = minimumNumbers(challenge.expected_count)
   const promptNote = t('detect.promptNote')
-  const { smooth, snappy, reduced } = useMotionPreset()
+  const { smooth, reduced } = useMotionPreset()
 
   useLayoutEffect(() => {
     const reply = replyRef.current
@@ -124,7 +120,6 @@ export function SampleCard({ index, challenge, sample, mode, canSample, locked, 
       return
     }
     setConfirmation({ challenge })
-    onCopied?.()
   }
 
   return (
@@ -167,33 +162,19 @@ export function SampleCard({ index, challenge, sample, mode, canSample, locked, 
             </span>
           </Button>
         </div>
-        {/* The original prompt reserves its space while the optional question is visible. */}
-        <div className="grid min-w-0 grid-cols-1">
-          <motion.div className="relative col-start-1 row-start-1 flex min-w-0 flex-col gap-1"
-            inert={!!poll} initial={false} animate={{ opacity: poll ? 0 : 1 }}
-            transition={reduced ? snappy : { duration: 0.1, delay: poll ? 0 : 0.1 }}>
-            <AnimatePresence initial={false} mode="popLayout">
-              <motion.div
-                key={challenge.id}
-                initial={reduced ? false : { opacity: 0, y: 8, filter: 'blur(4px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
-                exit={{ opacity: 0, y: -8, filter: 'blur(4px)' }}
-                transition={{ ...smooth, delay: reduced ? 0 : index * 0.06 }}
-              >
-                <PromptText text={challenge.prompt} />
-              </motion.div>
-            </AnimatePresence>
-            {promptNote && <p className="text-meta text-muted-foreground">{promptNote}</p>}
-          </motion.div>
-          <AnimatePresence key={challenge.id}>
-            {poll && <motion.div key="poll" className="col-start-1 row-start-1 flex min-w-0 flex-col gap-1 overflow-clip"
-              initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0, transition: reduced ? snappy : { duration: 0.1 } }}
-              transition={reduced ? snappy : { height: snappy, opacity: { duration: 0.14, delay: 0.1 } }}>
-              {poll}
-              <p className="mt-auto text-body text-muted-foreground">{t('detect.pollLength', { count: number(challenge.expected_count) })}</p>
-            </motion.div>}
+        <div className="relative flex min-w-0 flex-col gap-1">
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.div
+              key={challenge.id}
+              initial={reduced ? false : { opacity: 0, y: 8, filter: 'blur(4px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+              exit={{ opacity: 0, y: -8, filter: 'blur(4px)' }}
+              transition={{ ...smooth, delay: reduced ? 0 : index * 0.06 }}
+            >
+              <PromptText text={challenge.prompt} />
+            </motion.div>
           </AnimatePresence>
+          {promptNote && <p className="text-meta text-muted-foreground">{promptNote}</p>}
         </div>
       </div>
       <div className="h-px bg-border" />

@@ -11,7 +11,7 @@ export function NotFound() {
   return (
     <>
       <SiteHeader locale={locale} />
-      <title>{`404 · ${siteText[locale].brandLine}`}</title>
+      <title>{`404 · ${siteText[locale].docs}`}</title>
       <main className="flex flex-1 flex-col items-center justify-center gap-4 p-4 text-center">
         <h1 className="text-h1">{siteText[locale].notFound}</h1>
         <Link className="inline-flex h-9 items-center rounded-lg bg-fd-primary px-3 text-sm font-medium text-fd-primary-foreground hover:bg-fd-primary/80" to={homeUrl([], locale)}>

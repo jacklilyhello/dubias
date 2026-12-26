@@ -1,6 +1,6 @@
 ---
 title: Quick start
-description: Run one detection on the website, or run fpd in a terminal without installing anything.
+description: Run your first check on dubias.lily.lat or start the command line from Lily’s repository.
 icon: Rocket
 ---
 
@@ -8,7 +8,7 @@ icon: Rocket
 
 ### Open the detection page [step]
 
-Open **[lm.ikale.io](https://lm.ikale.io)** and select a detection mode:
+Open **[dubias.lily.lat](https://dubias.lily.lat)** and select a detection mode:
 
 | Mode | Steps | Use case |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Open **[lm.ikale.io](https://lm.ikale.io)** and select a detection mode:
 
 ### Fill in the API configuration [step]
 
-API mode needs a Base URL, an API key, and a model name. The protocol can be Chat Completions, Responses, or Messages. The configuration and the key are saved only in the current browser. The profile menu can store several profiles and can also export them to files. An exported file contains your API key in plain text, so do not send it to anyone or upload it to cloud storage.
+Enter the base URL, API key and model ID. Choose the provider’s protocol from Chat Completions, Responses, Messages and Gemini. Configuration is stored in the current browser. Keep exported files private because they contain the key in plain text.
 
 The [tokenizer probe](./web/tokenizer.mdx) is off by default. If you turn on “Tokenizer probe” in the API configuration, the page sends about 12 more short requests (at most 22) while it samples. These requests identify the upstream tokenizer (the rule a model uses to cut text into tokens). The probe result shows separately and is reference only: the ranking and the confidence do not use it, and the result does not wait for it. APIs that bill per request bill these requests.
 
@@ -31,24 +31,23 @@ Each answer needs at least 80 valid integers and at least 55% of the requested c
 
 ## Run in a terminal
 
-The command line tool `fpd` is published as the npm package `lmfpd`. You do not need to install it or check out the repository:
+Use Git and Bun 1.5.0 to run this version from the [repository](https://github.com/jacklilyhello/dubias). The last command prints help without contacting a model.
 
-```sh tab="Node.js ≥ 22"
-npx lmfpd@latest -b https://api.example.com/v1 -k sk-xxx -m gpt-6-astra
+```sh
+git clone https://github.com/jacklilyhello/dubias.git
+cd dubias
+bun install --frozen-lockfile
+bun run fpd --help
 ```
 
-```sh tab="Bun ≥ 1.5.0"
-bunx --bun lmfpd@latest -b https://api.example.com/v1 -k sk-xxx -m gpt-6-astra
-```
-
-The connection settings can also come from the environment variables `BASE_URL`, `API_KEY`, and `MODEL`. Every subcommand supports `--help`. For all options, see [Command line](./cli/index.mdx).
+Set `BASE_URL`, `API_KEY` and `MODEL` in your shell, then run `bun run fpd` to send detection requests. See [Command line](./cli/index.mdx) for options and offline examples.
 
 ## Develop locally
 
 The repository is a Bun workspace. It contains the website, the command line tool, the shared algorithms, the data, and these docs:
 
 ```sh
-bun install
+bun install --frozen-lockfile
 bun run dev          # Sync data and start the web dev server (includes /api/proxy)
 bun run dev:docs     # Start the docs dev server
 bun run typecheck    # Type-check the TypeScript code of the website, CLI, and docs

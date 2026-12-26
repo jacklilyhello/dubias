@@ -8,37 +8,37 @@ icon: Crosshair
 
 ```sh
 # Pass the connection settings explicitly
-npx lmfpd@latest -b https://api.example.com/v1 -k sk-xxx -m gpt-6-astra
+bun run fpd -b https://api.example.com/v1 -k sk-xxx -m gpt-6-astra
 
 # Scan multiple models sequentially in one command (comma-separated or repeated -m)
-npx lmfpd@latest -b https://api.example.com/v1 -k sk-xxx -m gpt-6.2-sol,gpt-6-astra,claude-opus-5.5
+bun run fpd -b https://api.example.com/v1 -k sk-xxx -m gpt-6.2-sol,gpt-6-astra,claude-opus-5.5
 
 # Read the connection settings from the environment; use Chat Completions and set the reasoning effort
-npx lmfpd@latest -a cc -e high
+bun run fpd -a cc -e high
 
 # Use the local Codex login and codex exec instead of a compatible HTTP API
-npx lmfpd@latest --codex-cli -m gpt-6.2-sol -e low
+bun run fpd --codex-cli -m gpt-6.2-sol -e low
 
 # Run 5 detection rounds
-npx lmfpd@latest -n 5
+bun run fpd -n 5
 
 # Retry each invalid sample up to 3 times
-npx lmfpd@latest -r 3
+bun run fpd -r 3
 
 # Send only one request per round
-npx lmfpd@latest -b https://api.example.com/v1 -k sk-xxx -m gpt-6-astra --count 1 -r 0
+bun run fpd -b https://api.example.com/v1 -k sk-xxx -m gpt-6-astra --count 1 -r 0
 
 # Strict mode without streaming; save the full report (credentials excluded)
-npx lmfpd@latest -s -ns --timeout 180 --output result.json
+bun run fpd -s -ns --timeout 180 --output result.json
 
 # Analyze a saved report again offline without calling a model
-npx lmfpd@latest --input result.json --json
+bun run fpd --input result.json --json
 
 # Send the prompts as images
-npx lmfpd@latest -a message --image
+bun run fpd -a message --image
 
 # Also run the tokenizer probe (about 12 more requests)
-npx lmfpd@latest -a cc --tokenizer
+bun run fpd -a cc --tokenizer
 ```
 
 ## Options [#options]

@@ -4,10 +4,10 @@
     "title": "Dubias API proxy",
     "version": "1.0.0",
     "description": "A transparent HTTPS relay for LLM API requests from browsers, implemented by `worker/main.js`. The site proxy at `/api/proxy` accepts same-origin calls only; a self-deployed Worker also accepts the origins listed in `ALLOWED_ORIGINS` and answers on any path.",
-    "license": { "name": "MIT", "url": "https://github.com/Ikaleio/dubias/blob/main/LICENSE" }
+    "license": { "name": "MIT", "url": "https://github.com/jacklilyhello/dubias/blob/main/LICENSE" }
   },
   "servers": [
-    { "url": "https://lm.ikale.io", "description": "Site proxy, for pages served from lm.ikale.io" },
+    { "url": "https://dubias.lily.lat", "description": "Site proxy, for pages served from dubias.lily.lat" },
     {
       "url": "https://{worker}",
       "description": "A self-deployed Worker",
@@ -61,7 +61,7 @@
         "summary": "CORS preflight",
         "description": "Answered by a self-deployed Worker for the origins in `ALLOWED_ORIGINS`. Browsers send it on their own before a cross-origin `POST`.",
         "parameters": [
-          { "name": "Origin", "in": "header", "required": true, "schema": { "type": "string" }, "example": "https://lm.ikale.io" },
+          { "name": "Origin", "in": "header", "required": true, "schema": { "type": "string" }, "example": "https://dubias.lily.lat" },
           { "name": "Access-Control-Request-Method", "in": "header", "required": true, "schema": { "type": "string" }, "example": "POST" }
         ],
         "responses": {

@@ -14,13 +14,12 @@ export const translations = i18n
 /** Words the docs chrome needs beyond Fumadocs' own translations; the header's match the detector's. */
 export const siteText = {
   zh: {
-    brandLine: '文档',
     navigation: '主导航',
     detect: '检测',
     library: '样本库',
     docs: '文档',
-    repository: 'GitHub 仓库：Ikaleio/dubias',
-    star: '在 GitHub 上为 Ikaleio/dubias 点 Star',
+    repository: 'GitHub 仓库：jacklilyhello/dubias',
+    star: '在 GitHub 上为 jacklilyhello/dubias 点 Star',
     toggleLanguage: 'Switch to English',
     theme: '主题',
     toggleTheme: '切换主题，当前：{theme}',
@@ -32,13 +31,12 @@ export const siteText = {
     backToDocs: '返回文档首页',
   },
   en: {
-    brandLine: 'Docs',
     navigation: 'Main navigation',
     detect: 'Detect',
     library: 'Library',
     docs: 'Docs',
-    repository: 'GitHub repository: Ikaleio/dubias',
-    star: 'Star Ikaleio/dubias on GitHub',
+    repository: 'GitHub repository: jacklilyhello/dubias',
+    star: 'Star jacklilyhello/dubias on GitHub',
     toggleLanguage: '切换到中文',
     theme: 'Theme',
     toggleTheme: 'Change theme, current: {theme}',

@@ -12,9 +12,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://lm.ikale.io"
-Repository = "https://github.com/Ikaleio/dubias"
-Issues = "https://github.com/Ikaleio/dubias/issues"
+Homepage = "https://dubias.lily.lat"
+Repository = "https://github.com/jacklilyhello/dubias"
+Issues = "https://github.com/jacklilyhello/dubias/pulls"
 
 [build-system]
 requires = ["hatchling>=1.27"]

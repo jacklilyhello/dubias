@@ -21,7 +21,7 @@
 /** Deadline of one upstream request, equal to COMPLETION_TIMEOUT_MS of the clients in `shared/completion-request.ts`. */
 const UPSTREAM_TIMEOUT_MS = 250_000
 /** Used when a Worker has no ALLOWED_ORIGINS variable, as after a Playground deploy; `wrangler.json` sets the same value. */
-const DEFAULT_ALLOWED_ORIGINS = 'https://lm.ikale.io'
+const DEFAULT_ALLOWED_ORIGINS = 'https://dubias.lily.lat'
 /** Beta header that the Anthropic API needs for `speed`, equal to SPEED_BETA in `shared/completion-request.ts`. */
 const SPEED_BETA = 'fast-mode-2026-02-01'
 

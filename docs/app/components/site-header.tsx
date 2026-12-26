@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router'
 import { Menu } from '@base-ui/react/menu'
 import { Check, GitBranch, Languages, Monitor, Moon, Star, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import { markStarVisited } from '../../../web/src/lib/star'
+import { BYLINE, OWNER_URL, REPOSITORY } from '../../../shared/site'
 import brandLogo from '../../../web/src/assets/branding/logo.webp'
 import type { Locale } from '@/lib/i18n'
 import { siteText } from '@/lib/layout.shared'
@@ -86,13 +86,13 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   return (
     <header className="fp-topbar">
       <div className="fp-topbar-inner">
-        <Link to={home} className="fp-brand">
+        <a className="fp-brand" href={OWNER_URL} target="_blank" rel="noopener noreferrer">
           <img src={brandLogo} alt="" width={32} height={32} className="fp-brand-mark" />
           <span className="fp-brand-text">
             <span className="fp-brand-title">Dubias</span>
-            <span className="fp-brand-byline">{text.brandLine}</span>
+            <span className="fp-brand-byline">{BYLINE}</span>
           </span>
-        </Link>
+        </a>
         <nav ref={navRef} className="fp-nav" aria-label={text.navigation}>
           <a href={`${appUrl}#/`}>{text.detect}</a>
           <a href={`${appUrl}#/library`}>{text.library}</a>
@@ -102,9 +102,9 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         <div className="fp-topbar-actions flex items-center gap-1 justify-self-end">
           <a className="fp-repository-link" href={repositoryUrl} target="_blank" rel="noopener noreferrer" aria-label={text.repository} title={text.repository}>
             <GitBranch className="size-4" aria-hidden="true" />
-            <span>Ikaleio/dubias</span>
+            <span>{REPOSITORY}</span>
           </a>
-          <a className="fp-repository-star" href={repositoryUrl} target="_blank" rel="noopener noreferrer" aria-label={text.star} title={text.star} onClick={markStarVisited}>
+          <a className="fp-repository-star" href={repositoryUrl} target="_blank" rel="noopener noreferrer" aria-label={text.star} title={text.star}>
             <Star aria-hidden="true" />
             <span>Star</span>
           </a>

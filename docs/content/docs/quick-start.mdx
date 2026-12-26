@@ -1,6 +1,6 @@
 ---
 title: 快速开始
-description: 在网页上完成一次检测，或者不安装任何东西，直接在终端运行 fpd。
+description: 在 dubias.lily.lat 上完成首次检测，或从 Lily 的仓库运行命令行工具。
 icon: Rocket
 ---
 
@@ -8,7 +8,7 @@ icon: Rocket
 
 ### 打开检测页 [step]
 
-打开 **[lm.ikale.io](https://lm.ikale.io)**，选择检测方式：
+打开 **[dubias.lily.lat](https://dubias.lily.lat)**，选择检测方式：
 
 | 模式 | 操作 | 适用场景 |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ icon: Rocket
 
 ### 填写 API 配置 [step]
 
-API 模式需要 Base URL、API Key 和模型名。协议可选 Chat Completions、Responses 和 Messages。配置和密钥只保存在当前浏览器；配置菜单可以保存多份预设，也可以导出为文件；导出的文件包含 API Key 明文，不要发给别人或上传到网盘。
+填好接口地址（Base URL）、API Key 和模型名，然后选择与供应商匹配的 Chat Completions、Responses、Messages 或 Gemini 协议。配置会保存在当前浏览器中。配置导出文件包含明文密钥，请妥善保管。
 
 [分词器探测](./web/tokenizer.mdx)默认关闭。在 API 配置中打开“分词器探测”后，页面在采样的同时多发约 12 条短请求（最多 22 条），识别上游的分词器（模型把文字切成 token 的规则）。探测结果单独显示，只作参考：排名和置信度不使用它，结果也不等待它。按次计费的接口对这些请求照常计费。
 
@@ -31,24 +31,23 @@ API 模式需要 Base URL、API Key 和模型名。协议可选 Chat Completions
 
 ## 在终端运行
 
-命令行工具 `fpd` 发布为 npm 包 `lmfpd`，无需安装或检出仓库：
+使用 Git 和 Bun 1.5.0 从[项目仓库](https://github.com/jacklilyhello/dubias)运行。下面的命令只显示帮助，不会请求模型。
 
-```sh tab="Node.js ≥ 22"
-npx lmfpd@latest -b https://api.example.com/v1 -k sk-xxx -m gpt-6-astra
+```sh
+git clone https://github.com/jacklilyhello/dubias.git
+cd dubias
+bun install --frozen-lockfile
+bun run fpd --help
 ```
 
-```sh tab="Bun ≥ 1.5.0"
-bunx --bun lmfpd@latest -b https://api.example.com/v1 -k sk-xxx -m gpt-6-astra
-```
-
-连接参数也可以来自环境变量 `BASE_URL`、`API_KEY` 和 `MODEL`。每个子命令都支持 `--help`，完整参数见[命令行](./cli/index.mdx)。
+在终端设置 `BASE_URL`、`API_KEY` 和 `MODEL` 后，执行 `bun run fpd` 才会发送检测请求。参数和离线示例见[命令行](./cli/index.mdx)。
 
 ## 在本地开发
 
 仓库是一个 Bun workspace，包含网页、命令行、共享算法、数据和本文档：
 
 ```sh
-bun install
+bun install --frozen-lockfile
 bun run dev          # 同步数据并启动 Web 开发服务器（已接入 /api/proxy）
 bun run dev:docs     # 启动文档开发服务器
 bun run typecheck    # 网页、命令行与文档的 TypeScript 类型检查

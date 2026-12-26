@@ -1,14 +1,14 @@
 ---
 title: Contribute samples
-description: Is a model that you can use missing from the reference bank? Run the sampling in your own GitHub repository and send us the link.
+description: Use the template in Lily’s repository to run sampling in a public repository and submit verifiable results.
 icon: HandHelping
 ---
 
-If a model is missing from the reference bank, you can add it. We especially need help with restricted models that we cannot get access to.
+If you have access to a model missing from the reference bank, you can contribute replies using the signed sampling process in [jacklilyhello/dubias](https://github.com/jacklilyhello/dubias).
 
-You run our sampling workflow in your own GitHub repository. Your credentials stay there, and we never see them. Requests go only to the platform's official address. GitHub signs the result, which proves that the answers were collected this way and that nobody changed them afterwards. Your repository is locked to one version of the sampling code, so later changes on our side do not take effect there without you.
+The job runs in your public repository. The template pins the [sampling workflow](https://github.com/jacklilyhello/dubias/blob/main/.github/workflows/attested-sampling.yml) to a specific commit. Review that revision and the credentials it will receive before running it. The sampling steps use the secrets for the selected platform. Keep credentials out of source files and pull requests.
 
-**We accept only samples collected this way, whatever the model.** We cannot check where answers came from if you collected them on your own computer or through a relay service, so we do not accept them.
+GitHub attests the origin of the run and the integrity of its output. Submit the run link. Manually assembled replies, local runs and samples from relays cannot pass this check.
 
 <Callout type="warn" title="Check that you may publish the answers">
   The repository has to be public, so anyone can read the model's raw answers and the run logs. Many restricted models are approved for internal use only. Make sure your agreement allows you to publish output. If you are not sure, do not run the sampling.
@@ -18,14 +18,12 @@ Every question asks for something like three hundred random integers from 1 to 3
 
 ## Four steps
 
-1. **Create a repository.** Open [this link](https://github.com/new?template_owner=Ikaleio&template_name=dubias-sampling&name=dubias-sampling&visibility=public) and select **Create repository**. You get a public repository that contains only the sampling workflow.
+1. **Prepare the workflow.** In a public repository you own, copy [the template](https://github.com/jacklilyhello/dubias/blob/main/examples/sample.yml) into `.github/workflows/sample.yml`. Check the pinned commit and save the file on your default branch.
 2. **Add your credentials.** Open **Settings → Secrets and variables → Actions → New repository secret**. If you have an API key, save it as `PROVIDER_KEY`. If the platform does not allow keys, see [Sign in with GitHub](#github-sign-in).
 3. **Run it.** Open **Actions → Sample for Dubias → Run workflow**. Choose the platform, enter the model, and leave the rest empty. A run usually takes between a few minutes and a quarter of an hour. Slow models need longer, but never more than two hours.
 4. **Submit it.** Open the **Summary** of the run, select **Submit this run to Dubias**, and follow GitHub's prompts to open a pull request.
 
-Keep the run after you submit it, because we download the result from there. GitHub keeps it for 90 days by default.
-
-To contribute again, use the same repository and start at step 3. First compare your `sample.yml` with [the template](https://github.com/Ikaleio/dubias-sampling/blob/main/.github/workflows/sample.yml). If the `uses:` line is different, copy it over.
+Keep the run and its artifacts available for review. Before starting another run at step 3, compare your `uses` reference with [the template](https://github.com/jacklilyhello/dubias/blob/main/examples/sample.yml) and review any changes before updating it.
 
 ## Platform and model
 
@@ -46,9 +44,9 @@ You can usually ignore the other three options:
 
 - `deployment`: Azure only. If your deployment name differs from the model ID, enter the deployment name here and keep the real ID in `model`.
 - `effort`: reasoning effort of the reference questions. Empty means the lowest one. For `openrouter` the workflow looks up what the model supports. Other platforms use `low`; if the model has no `low`, enter its lowest effort, and if the effort cannot be set at all, enter `default`.
-- `high_effort`: reasoning effort of the comparison questions. **We recommend it only for GPT models.** Empty means the highest effort for GPT and no comparison questions for other models. To leave them out for GPT, enter `skip`.
+- `high_effort`: reasoning effort of the comparison questions. **This is recommended only for GPT models.** Empty means the highest effort for GPT and no comparison questions for other models. To leave them out for GPT, enter `skip`.
 
-At a high effort, other models can check their list over and over without stopping. In our trial with Qwen, one question used 64,000 tokens without giving an answer, and those tokens are still billed. If you do want these questions, enter the name of the effort, such as `xhigh`. Each question can use up to 64,000 output tokens, and a failed one may be asked a second time.
+Higher reasoning settings can cause repeated self-checks until the output limit is reached. With a setting such as `xhigh`, each question can consume up to 64,000 output tokens. Failed requests can be retried, so check pricing first.
 
 ### Restricted models
 
@@ -64,12 +62,12 @@ For any other model, enter the ID that the platform gives you.
 
 You tell the platform to trust your repository. On every run, GitHub proves that the request comes from that repository, and the platform issues a short-lived token. There is no long-lived key, and expired tokens are replaced automatically.
 
-After the setup, save each value listed below as a secret under exactly that name. **Do not** create `PROVIDER_KEY` as well, because a key takes priority. Replace `you/repo` with your own repository, such as `acme/dubias-sampling`.
+After the setup, save each value listed below as a secret under exactly that name. **Do not** create `PROVIDER_KEY` as well, because a key takes priority. Replace `you/repo` with your own repository, such as `your-account/model-samples`.
 
 Claude and Azure also ask for the **subject**, which is GitHub's name for your repository. It contains numeric IDs, so do not write it yourself. Run step 3 once before you add any credentials. The run fails, but its **Annotations** show `GitHub Subject`. Copy the whole value, which looks like this:
 
 ```text
-repo:acme@123456/dubias-sampling@7890123:ref:refs/heads/main
+repo:your-account@123456/model-samples@7890123:ref:refs/heads/main
 ```
 
 ### OpenAI
@@ -119,10 +117,10 @@ Rate limits, lost connections and overloads are retried automatically, up to fiv
 | `Missing secret …` | A secret is missing or its name is misspelled. |
 | `… sign-in failed` | The platform did not recognize your repository. Check the audience and the repository name. For Claude and Azure, check that the subject is exactly the one shown under **Annotations**. For Claude, the [History](https://platform.claude.com/keys/workload-identity?tab=history) tab in the Console shows the exact reason. |
 | `HTTP 403` or `HTTP 404` | The sign-in worked, but the account cannot use this model. The platform's own message follows. Check the project's access and the model ID. |
-| `No trusted OpenRouter provider …` | This vendor is not registered yet. [Open an issue](https://github.com/Ikaleio/dubias/issues) and we will add it. |
+| `No trusted OpenRouter provider …` | Check the providers in [this repository](https://github.com/jacklilyhello/dubias). Follow the [review guide](./attested-review.mdx) to propose support for a new one. |
 | `You entered …, but the platform answered as …` | You entered an alias. Enter the ID that the platform reports. |
 
-For anything else, [open an issue](https://github.com/Ikaleio/dubias/issues) and include the link to the run.
+For a problem with a submission, include the run link and a redacted error in the corresponding [pull request](https://github.com/jacklilyhello/dubias/pulls).
 
 ## What becomes public
 

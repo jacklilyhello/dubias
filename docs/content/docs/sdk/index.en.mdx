@@ -10,7 +10,7 @@ The SDKs put the detector inside your own programs. You can score replies you ha
 
 - **Offline scoring** of one to three replies, with the same result as `fpd --input FILE --json`.
 - **Challenge generation** with the generator the website and command line use. Each challenge picks its language and wording at random and asks for 292–332 integers.
-- **Live detection** of one round, with the same sampling rules as command-line [detection](../cli/detect.mdx), over Responses, Chat Completions, or Messages.
+- **Live detection** runs one round and scores the replies using the [CLI sampling rules](../cli/detect.mdx). Choose Responses, Chat Completions, Messages or Gemini.
 
 The SDKs do not run the [tokenizer probe](../principles/tokenizer.mdx) or image mode, and do not run several rounds; for more rounds, call them in a loop.
 
@@ -21,25 +21,29 @@ The SDKs do not run the [tokenizer probe](../principles/tokenizer.mdx) or image 
 
 ## Install
 
-The TypeScript SDK is on npm, the Rust SDK on crates.io, and the Python SDK on PyPI. The Go SDK is a module in the repository:
+Follow [Quick start](../quick-start.mdx) to clone [jacklilyhello/dubias](https://github.com/jacklilyhello/dubias). Replace `/path/to/dubias` with your local path. Go can fetch the module directly from the repository.
 
 ```sh tab="TypeScript"
-npm install lmfpd-sdk
+# In the dubias repository
+bun install --frozen-lockfile
+bun run build:sdk
+# In your application
+npm install /path/to/dubias/dist/lmfpd-sdk
 ```
 
 ```sh tab="Rust"
-cargo add lmfpd
+cargo add lmfpd --path /path/to/dubias/sdk/rust
 ```
 
 ```sh tab="Go"
-go get github.com/Ikaleio/dubias/sdk/go@latest
+go get github.com/jacklilyhello/dubias/sdk/go@main
 ```
 
 ```sh tab="Python"
-pip install lmfpd
+pip install /path/to/dubias/sdk/python
 ```
 
-The TypeScript SDK runs on Node.js 22+ and Bun 1.5.0+ and has no dependencies once built. Every Rust call is blocking. The Go SDK needs Go 1.23+. When upgrading from Go SDK 0.2.1 or earlier, change the import path from `github.com/Ikaleio/lm-detector/sdk/go` to `github.com/Ikaleio/dubias/sdk/go`. The Python SDK requires Python 3.10+, `httpx` and NumPy. It uses the standard library’s `compression.zstd` when available. Python versions before 3.14 install `zstandard` automatically. On a Python 3.14+ build without that optional module, install `zstandard` to download data.
+The bundled TypeScript version runs on Node.js 22+ or Bun 1.5.0+ with no external dependencies. Rust calls block. Use Go 1.23+ or Python 3.10+ for those ports.
 
 No package contains reference data. On the first load the SDK downloads about 7.5 MB of compressed data and caches it. The reference data updates automatically. New scoring features require a compatible SDK. See [Reference data](./data.mdx).
 

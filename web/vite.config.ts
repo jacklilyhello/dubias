@@ -6,7 +6,6 @@ import { fileURLToPath, URL } from 'node:url'
 import { detectorCard, detectorImage, docsBase, siteOrigin } from '../docs/site.config.ts'
 import { zh } from './src/i18n/messages.ts'
 import { apiProxy } from './scripts/vite-proxy.ts'
-import telemetry from './telemetry.json' with { type: 'json' }
 
 // The detector sits one level above the docs, and its preview image is rendered by the docs build.
 const docsUrl = `${siteOrigin}${docsBase}/`
@@ -35,19 +34,6 @@ export default defineConfig({
     react(),
     tailwindcss(),
     apiProxy(),
-    {
-      name: 'telemetry',
-      apply: 'build',
-      transformIndexHtml: () => [{
-        tag: 'script',
-        attrs: {
-          defer: true,
-          src: telemetry.scriptUrl,
-          'data-site-id': telemetry.siteId,
-        },
-        injectTo: 'head',
-      }],
-    },
     {
       // Keep the Chinese search snippet separate from the shared English card.
       name: 'open-graph',

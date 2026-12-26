@@ -1,4 +1,4 @@
-import avatar from '../../../web/src/assets/branding/logo.webp?inline'
+import { BYLINE } from '../../../shared/site'
 import { detectorCard } from '../../site.config'
 import { Brand, PixelFingerprint } from './og-image'
 
@@ -7,7 +7,7 @@ export function DetectorCard({ host }: { host: string }) {
   return (
     <div className="dark" tw="relative flex flex-col w-full h-full bg-fd-background text-fd-foreground">
       <div tw="absolute flex" style={{ top: 58, left: 68 }}>
-        <Brand avatar={avatar} byline="by Ikaleio" scale={2} />
+        <Brand byline={BYLINE} scale={2} />
       </div>
       <div tw="absolute flex flex-col" style={{ top: 174, left: 68, width: 564 }}>
         {title.map(line => (

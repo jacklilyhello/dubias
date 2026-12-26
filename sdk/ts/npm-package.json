@@ -3,13 +3,13 @@
   "description": "Language model fingerprint detection: score saved replies or run a live detection round",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://lm.ikale.io",
+  "homepage": "https://dubias.lily.lat",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Ikaleio/dubias.git"
+    "url": "git+https://github.com/jacklilyhello/dubias.git"
   },
   "bugs": {
-    "url": "https://github.com/Ikaleio/dubias/issues"
+    "url": "https://github.com/jacklilyhello/dubias/pulls"
   },
   "exports": {
     ".": {

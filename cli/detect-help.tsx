@@ -43,17 +43,17 @@ const sections = [
 ] as const
 
 const examples = [
-  ['Detect a model with explicit credentials', 'npx lmfpd@latest -b https://api.example.com/v1 \\\n  -k sk-xxx -m gpt-6-astra'],
-  ['Scan multiple models sequentially in one command', 'npx lmfpd@latest -b https://api.example.com/v1 \\\n  -k sk-xxx -m gpt-6.2-sol,gpt-6-astra,claude-opus-5.5'],
-  ['Repeat five rounds with three concurrent samples per round', 'npx lmfpd@latest -b https://api.example.com/v1 \\\n  -k sk-xxx -m gpt-6-astra -p 3 -n 5'],
-  ['Use API_KEY, MODEL, and BASE_URL from your environment', 'npx lmfpd@latest -a chatcompletion -e high'],
-  ['Retry each invalid sample up to three times', 'npx lmfpd@latest -r 3'],
-  ['Rank with a single API request using environment credentials', 'npx lmfpd@latest --count 1 -r 0'],
-  ['Sample through the local Codex CLI without an API key', 'npx lmfpd@latest --codex-cli -m gpt-6.2-sol -e low'],
-  ['Require complete responses and disable streaming', 'npx lmfpd@latest -s -ns --timeout 180 --output result.json'],
-  ['Analyze a saved report without calling a model', 'npx lmfpd@latest --input result.json --json'],
-  ['Send the prompts as images instead of text', 'npx lmfpd@latest -a message --image'],
-  ['Add the tokenizer probe (about 12 more requests)', 'npx lmfpd@latest -a cc --tokenizer'],
+  ['Detect a model with explicit credentials', 'bun run fpd -b https://api.example.com/v1 \\\n  -k sk-xxx -m gpt-6-astra'],
+  ['Scan multiple models sequentially in one command', 'bun run fpd -b https://api.example.com/v1 \\\n  -k sk-xxx -m gpt-6.2-sol,gpt-6-astra,claude-opus-5.5'],
+  ['Repeat five rounds with three concurrent samples per round', 'bun run fpd -b https://api.example.com/v1 \\\n  -k sk-xxx -m gpt-6-astra -p 3 -n 5'],
+  ['Use API_KEY, MODEL, and BASE_URL from your environment', 'bun run fpd -a chatcompletion -e high'],
+  ['Retry each invalid sample up to three times', 'bun run fpd -r 3'],
+  ['Rank with a single API request using environment credentials', 'bun run fpd --count 1 -r 0'],
+  ['Sample through the local Codex CLI without an API key', 'bun run fpd --codex-cli -m gpt-6.2-sol -e low'],
+  ['Require complete responses and disable streaming', 'bun run fpd -s -ns --timeout 180 --output result.json'],
+  ['Analyze a saved report without calling a model', 'bun run fpd --input result.json --json'],
+  ['Send the prompts as images instead of text', 'bun run fpd -a message --image'],
+  ['Add the tokenizer probe (about 12 more requests)', 'bun run fpd -a cc --tokenizer'],
   ['Probe the tokenizer directly and save its counts', 'fpd tokenizer -b https://api.example.com/v1 -k sk-xxx -m gpt-5 -a cc --output tokenizer.json'],
   ['Probe using API_KEY, MODEL, and BASE_URL', 'fpd tokenizer -a cc'],
   ['Recompute saved tokenizer counts without API requests', 'fpd tokenizer --input tokenizer.json --json'],
@@ -61,7 +61,7 @@ const examples = [
 ] as const
 
 export function StarNote() {
-  return <Text dimColor><Text color="yellow">★</Text> Like Dubias? Star it on GitHub: {terminalLink('github.com/Ikaleio/dubias', 'https://github.com/Ikaleio/dubias', { fallback: false })}</Text>
+  return <Text dimColor><Text color="yellow">★</Text> Dubias on GitHub · {terminalLink('github.com/jacklilyhello/dubias', 'https://github.com/jacklilyhello/dubias', { fallback: false })}</Text>
 }
 
 function Help() {
@@ -70,17 +70,16 @@ function Help() {
   const narrow = width < 65
   return <Box flexDirection="column" width={width} paddingX={1}>
     <Box borderStyle="round" borderColor="cyan" paddingX={1} flexDirection="column">
-      <Text><Text bold color="cyan">Dubias</Text> / MODEL FINGERPRINT DETECTOR (<Text color="cyan">{terminalLink('lm.ikale.io', 'https://lm.ikale.io', { fallback: false })}</Text>)</Text>
+      <Text><Text bold color="cyan">Dubias</Text> / MODEL FINGERPRINT DETECTOR (<Text color="cyan">{terminalLink('dubias.lily.lat', 'https://dubias.lily.lat', { fallback: false })}</Text>)</Text>
       <Text dimColor>Model fingerprint detection and standalone tokenizer probing.</Text>
     </Box>
     <Box flexDirection="column" marginTop={1}>
       <Text bold color="cyan">USAGE</Text>
-      <Text>npx lmfpd@latest -b URL -k KEY -m MODEL [options]</Text>
-      <Text>npx lmfpd@latest --codex-cli -m MODEL [options]</Text>
+      <Text>bun run fpd -b URL -k KEY -m MODEL [options]</Text>
+      <Text>bun run fpd --codex-cli -m MODEL [options]</Text>
       <Text>fpd tokenizer -b URL -k KEY -m MODEL [options]</Text>
       <Text>fpd tokenizer --input FILE [--json]</Text>
-      <Text dimColor>With npm: npx lmfpd@latest [command] [options]</Text>
-      <Text dimColor>With Bun: bunx --bun lmfpd@latest [command] [options]</Text>
+      <Text dimColor>From the repository root: bun run fpd [command] [options]</Text>
       <Text dimColor>Both commands share the connection and output options below.</Text>
       <Text dimColor>Detection defaults: Responses · SSE · relaxed · count 3 · parallel 3 · one round</Text>
       <Text dimColor>Tokenizer defaults: Responses · SSE · parallel 4 · {TOKENIZER_MODEL.maximumProbes} probes + 2 baselines · {PROBE_TIMEOUT_MS / 1000}s per request</Text>

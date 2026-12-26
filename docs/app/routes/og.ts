@@ -1,6 +1,6 @@
 import { getBreadcrumbItems } from 'fumadocs-core/breadcrumb'
 import type { Route } from './+types/og'
-import { siteText } from '@/lib/layout.shared'
+import { BYLINE } from '../../../shared/site'
 import { ogResponse } from '@/lib/og-response'
 import { docsBase, siteOrigin } from '@/lib/shared'
 import { source } from '@/lib/source'
@@ -25,7 +25,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     title: page.data.title,
     description: page.data.description || null,
     section: folders.length ? folders.join(' / ') : null,
-    byline: siteText[locale].brandLine,
+    byline: BYLINE,
     host: new URL(siteOrigin).host,
   }, languageTags[locale])
 }

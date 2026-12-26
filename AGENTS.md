@@ -42,7 +42,7 @@
    shasum -a 256 <batch>.tar.zst holdout-<label>.tar.zst
    ```
 
-   维护者用 `gh release create <batch> <batch>.tar.zst holdout-<label>.tar.zst -R Ikaleio/dubias-collections` 发布。从公开链接下载核对 SHA-256 后，删除本地的 `data/collections/<batch>/` 和 `holdout/raw-traces/`。
+   维护者确认归档内容符合公开要求后，用 `gh release create <batch> <batch>.tar.zst holdout-<label>.tar.zst -R jacklilyhello/dubias` 发布。从公开链接下载核对 SHA-256 后，删除本地的 `data/collections/<batch>/` 和 `holdout/raw-traces/`。
 
    **第三方样本只收可信采样工作流签名的批次，不分模型。** 本地采集、中转站采集或自行打包的样本一律不入库。按 `docs/content/docs/cli/attested-review.mdx` 验签、入库和发布，签名原包就是证据，不另打上面两个包。贡献流程默认只对 GPT 采对照档，其他模型缺对照档时，跨推理档位验收标为未采集。
 8. **更新文档**。在 `docs/content/docs/reference/data.mdx` 和 `data.en.mdx` 的变更记录顶部加一条，写清以下内容：
@@ -58,7 +58,7 @@
 
 ## 第三方采样模板
 
-贡献者用公开模板 `Ikaleio/dubias-sampling` 建自己的仓库。它的 `.github/workflows/sample.yml` 锁定本仓库 `main` 上的一个提交，不会跟着 `main` 变。
+贡献者在自己的公开仓库中把 `examples/sample.yml` 保存为 `.github/workflows/sample.yml`。它锁定本仓库 `main` 上的一个提交，不会跟着 `main` 变。
 
 - 以下改动合进 `main` 后，把模板里 `uses:` 的提交号换成新的：修了影响贡献者的问题，加了平台或厂商，换了参考题或固定评估组。工作流的输入或 Secret 变了，模板里的对应项一起改。只更新数据、网站或检测算法不用动模板。
 - 模板用过的提交必须留在 `main` 的历史里，否则验签会拒收，所以不要用 squash 或 rebase 合并采样流程的改动。

@@ -3,12 +3,12 @@
 Language-model fingerprint detection: score saved replies against the lmfpd reference bank, generate challenge
 prompts, and run one live detection round against an OpenAI, Anthropic, or Gemini API.
 
-Documentation: https://lm.ikale.io/docs/en/sdk
+Documentation: https://dubias.lily.lat/docs/en/sdk
 
 ## Install and build
 
 ```sh
-pip install lmfpd
+pip install /path/to/dubias/sdk/python
 uv build                   # from sdk/python; writes the sdist and wheel to dist/
 ```
 
@@ -19,10 +19,9 @@ Python 3.10 or newer. It uses `httpx` (with SOCKS support) and NumPy, including 
 `lmfpd.load(source=DEFAULT_DATA_URLS, cache=None, ttl=86400.0)` is the one entry point.
 
 - **Local directory:** a single `source` that is not an `http://` or `https://` URL is a directory holding
-  `unified_bank.json` and `shared_detector.bin` (for example `projects/data`). It is read as is, with no cache and no
+  `unified_bank.json` and `shared_detector.bin` (for example `dubias/data`). It is read as is, with no cache and no
   network.
-- **URLs:** sources are tried in order: `https://lm.ikale.io/data/`, then the mainland-China mirror
-  `https://cdn.jsdmirror.com/npm/lmfpd-data@latest/`. Only `bundle.json` and the detector are downloaded (about
+- **URLs:** the default is `https://dubias.lily.lat/data/`. Only `bundle.json` and the detector are downloaded (about
   7.5 MB compressed, 12.5 MB uncompressed). Files are not checksum-verified.
 - **Cache:** one file, `cache`, defaulting to `<OS cache dir>/lmfpd/data.bin` (`$XDG_CACHE_HOME`,
   `~/Library/Caches`, `%LOCALAPPDATA%`, or `~/.cache`). Its modification time is the last check against the sources.

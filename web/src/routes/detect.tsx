@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, Copy, Loader2, MoreVertical, RefreshCw, Star, Terminal } from 'lucide-react'
+import { ArrowUpRight, Copy, Loader2, MoreVertical, RefreshCw, Terminal } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -12,9 +12,7 @@ import { downloadBytes, downloadFraction, ProgressCells } from '@/components/det
 import { useDetectorDownload } from '@/lib/detector'
 import { Segmented } from '@/components/segmented'
 import { RecentModels } from '@/components/recent-models'
-import { ManualPoll, offerManualPoll, type ManualAnswer } from '@/components/manual-poll'
 import { ResultPanel } from '@/components/result-panel'
-import { SponsorLink } from '@/components/sponsor-link'
 import { SampleCard, SampleStrip, isBusyState, type Mode, type SampleUI } from '@/components/sample-card'
 import { TokenizerCard, TokenizerDetails, TokenizerStripButton } from '@/components/tokenizer-panel'
 import { useI18n } from '@/i18n'
@@ -24,14 +22,9 @@ import { describeError } from '@/lib/errors'
 import { exportResultImage } from '@/lib/export-image'
 import { useMotionPreset } from '@/lib/motion'
 import { useModelMatchCelebration } from '@/lib/use-model-match-celebration'
-import { trackDetection, trackEvent } from '@/lib/telemetry'
-import { apiEffortLabel, apiHostname, apiStatsEnabled } from '@/lib/detection-stats'
-import { SITE_PROXY } from '@/lib/route'
 import { useTokenizerProbe } from '@/lib/use-tokenizer-probe'
 import { useConnectionRoute } from '@/lib/use-connection-route'
 import { docsHref } from '@/lib/docs'
-import { markStarVisited, REPOSITORY_URL, starPromptAllowed } from '@/lib/star'
-import { toastWithStar } from '@/components/star-prompt'
 import { cn } from '@/lib/utils'
 import type { Analysis, Challenge, CodedError, CollectionProgress } from '@lmfpd/shared/types'
 import { redactPrivateMetadata } from '@lmfpd/shared/privacy'
@@ -41,7 +34,7 @@ type Phase = 'edit' | 'sampling' | 'computing' | 'result'
 /** A sample index, or the tokenizer probe in the fourth slot of the sample strip. */
 type Expanded = number | 'tokenizer' | null
 const idle = (): SampleUI => ({ text: '', state: 'idle' })
-const cliCommand = 'bunx lmfpd@latest --help'
+const cliCommand = 'bun run fpd --help'
 const MotionRefresh = motion.create(RefreshCw)
 
 function safeError(message: string | undefined, key: string): string | undefined {
@@ -78,13 +71,10 @@ export default function DetectRoute() {
   /** Palette of the answers behind `result`; it arrives after the result and stays null when it cannot be drawn. */
   const [palette, setPalette] = useState<string[] | null>(null)
   const [resultModel, setResultModel] = useState<string | null>(null)
-  const [poll, setPoll] = useState<'open' | ManualAnswer | null>(null)
-  const pollDrawn = useRef(false)
   const [expanded, setExpanded] = useState<Expanded>(null)
   const [errorDetail, setErrorDetail] = useState<string | null>(null)
   /** Turns the rotate icon half a turn per rotation. */
   const [rotations, setRotations] = useState(0)
-  const askedStar = useRef(false)
   const [config, update, profileManager] = useApiConfig(() => toast.error(t('errors.unknown')))
   const previousProfileId = useRef(profileManager.activeId)
   const [apiConfigOpen, setApiConfigOpen] = useState(() => !configComplete(config))
@@ -127,9 +117,6 @@ export default function DetectRoute() {
   }
 
   function replaceChallenges(next: Challenge[]) {
-    // Poll answers describe only the prompts that were on screen when the user answered.
-    pollDrawn.current = false
-    setPoll(null)
     challengesRef.current = next
     setChallenges(next)
   }
@@ -218,8 +205,6 @@ export default function DetectRoute() {
   async function sampleOne(index: number, requestConfig: WebApiConfig, controller: AbortController, route: client.Route): Promise<boolean> {
     const current = () => mounted.current && runs.current.get(index) === controller
     if (!current()) return false
-    const apiHost = route.kind === 'proxy' && route.endpoint === SITE_PROXY && apiStatsEnabled()
-      ? apiHostname(requestConfig.baseUrl) : undefined
     let accepted = false
     let startedAt: number | undefined
 
@@ -243,7 +228,7 @@ export default function DetectRoute() {
       if ((state === 'done' || state === 'capped') && challenge.text.trim()) {
         accepted = true
         sampled.current[index] = requestConfig
-        patch(index, { text: challenge.text, apiHost, draftText: undefined, state, elapsedMs, throughput: challenge.throughput, errorCode: undefined, httpStatus: undefined, errorText: undefined })
+        patch(index, { text: challenge.text, draftText: undefined, state, elapsedMs, throughput: challenge.throughput, errorCode: undefined, httpStatus: undefined, errorText: undefined })
         setResult(null)
       } else {
         const previous = samplesRef.current[index]
@@ -269,22 +254,6 @@ export default function DetectRoute() {
     return accepted
   }
 
-  // An edited reply or a mix of upstreams cannot be attributed to one API host.
-  function sampledOrigin(analysis: Analysis) {
-    if (!apiStatsEnabled() || !apiHostname(config.baseUrl)) return
-    let host: string | undefined
-    const efforts = new Set<string>()
-    for (const { index, accepted } of analysis.diagnostics) {
-      if (!accepted) continue
-      const { apiHost } = samplesRef.current[index]
-      const request = sampled.current[index]
-      if (!apiHost || !request || request.model !== config.model || (host && host !== apiHost)) return
-      host = apiHost
-      efforts.add(apiEffortLabel(request.effort))
-    }
-    if (host) return { apiHost: host, effort: efforts.size === 1 ? [...efforts][0] : 'mixed' }
-  }
-
   async function verify() {
     if (verifying.current || runs.current.size || !mounted.current || !samplesRef.current.some(sample => sample.text.trim())) return
     const token = {}
@@ -301,13 +270,6 @@ export default function DetectRoute() {
       const model = mode === 'api' ? config.model : null
       setResultModel(model)
       setResult(analysis)
-      if (model) {
-        const origin = sampledOrigin(analysis)
-        if (origin) void trackDetection(model, analysis, origin)
-      }
-      if (mode === 'manual' && poll && poll !== 'open') void trackDetection(poll.model, analysis, poll)
-      pollDrawn.current = true
-      setPoll(null)
       // The palette only illustrates the result; a failed download leaves it out without delaying the ranking.
       client.answerPalette(outputs, analysis).then(cells => {
         if (mounted.current && generation.current === run) setPalette(cells)
@@ -349,14 +311,6 @@ export default function DetectRoute() {
     freshPrompts()
   }
 
-  /** After a finished detection, Start over asks for a Star once per page session. */
-  function restartAfterResult() {
-    restart()
-    if (askedStar.current || !starPromptAllowed()) return
-    askedStar.current = true
-    toastWithStar(t('detect.restartReady'), t('detect.starAfterRestart'), 'message')
-  }
-
   /** The probe measures the upstream rather than the prompts, so rotating keeps it. */
   function rotatePrompts() {
     if (locked) return
@@ -378,13 +332,13 @@ export default function DetectRoute() {
 
   function edit(i: number, text: string) {
     if (runs.current.has(i) || verifying.current) return
-    patch(i, { text, apiHost: undefined, draftText: undefined, state: 'idle', errorCode: undefined, httpStatus: undefined, errorText: undefined, elapsedMs: undefined, throughput: undefined })
+    patch(i, { text, draftText: undefined, state: 'idle', errorCode: undefined, httpStatus: undefined, errorText: undefined, elapsedMs: undefined, throughput: undefined })
     setResult(null)
   }
 
   async function saveImage() {
     if (!result) return
-    try { await exportResultImage(result, i18n); if (mounted.current) toastWithStar(t('detect.imageSaved'), t('detect.starAfterImage'), 'success') }
+    try { await exportResultImage(result, i18n); if (mounted.current) toast.success(t('detect.imageSaved')) }
     catch { if (mounted.current) toast.error(t('detect.imageFailed')) }
   }
 
@@ -420,7 +374,6 @@ export default function DetectRoute() {
       tokenizer.stop()
       if (expanded === 'tokenizer') setExpanded(null)
     }
-    setPoll(null)
     setMode(next)
   }
 
@@ -434,25 +387,12 @@ export default function DetectRoute() {
     document.getElementById('tokenizer-trigger')?.focus({ preventScroll: true })
   }
 
-  function onThirdCopy() {
-    if (pollDrawn.current || challengesRef.current !== challenges || verifying.current) return
-    pollDrawn.current = true
-    if (!offerManualPoll()) return
-    setPoll('open')
-    trackEvent('manual-poll-view', { web_commit: __BUILD__.commit ?? 'unknown' })
-  }
-
   function renderSample(index: number, collapsible = false) {
-    const manualThird = index === 2 && mode === 'manual' && !collapsible
-    // The source and model already count if the user goes straight to verification.
-    const pending = poll !== 'open' && poll?.source === 'codex' && poll.model !== 'unknown' && !poll.effort ? poll : null
     // Keyed by slot, so a new prompt crossfades inside the card that stays.
     return <SampleCard
       key={index}
       index={index}
       challenge={challenges[index]}
-      onCopied={manualThird ? onThirdCopy : undefined}
-      poll={manualThird && (poll === 'open' || pending) && <ManualPoll pending={pending} onAnswer={setPoll} onDismiss={() => setPoll(null)} />}
       sample={samples[index]}
       mode={mode}
       canSample={canSample}
@@ -484,12 +424,11 @@ export default function DetectRoute() {
             <span className="text-muted-foreground">{t('detect.cliDescription')}</span>
           </div>
           <button type="button" className="fp-cli-command" onClick={copyCliCommand} aria-label={t('detect.cliCopy', { command: cliCommand })} title={t('detect.cliCopy', { command: cliCommand })}>
-            <code className="fp-mono text-meta"><span>bunx</span> lmfpd@latest <span>--help</span></code>
+            <code className="fp-mono text-meta"><span>bun run</span> fpd <span>--help</span></code>
             <Copy className="size-3.5 shrink-0" aria-hidden="true" />
           </button>
         </div>
         <div className="fp-cli-resources">
-          <SponsorLink slot="promo" />
           <span className="fp-cli-links">
             <a href={docsHref(i18n.locale, 'cli/detect')} target="_blank" rel="noopener noreferrer" className="fp-cli-link">
               <span className="sm:hidden">{t('detect.cliGuideShort')}</span>
@@ -563,10 +502,6 @@ export default function DetectRoute() {
       {phase === 'result' && result && <ResultPanel result={result} palette={palette} anomalous={anomalous} mode={mode} onReplacePrompts={() => replacePrompts(anomalous)} />}
 
       <div className="fp-detect-footer">
-        <a href={REPOSITORY_URL} target="_blank" rel="noopener noreferrer" className="fp-star-link" onClick={markStarVisited}>
-          <Star className="size-4" aria-hidden="true" />
-          {t('detect.starRequest')}
-        </a>
         <div className="fp-actionbar">
           {phase === 'result' ? (
             <>
@@ -576,7 +511,7 @@ export default function DetectRoute() {
                 <DropdownMenuContent align="end"><DropdownMenuGroup><DropdownMenuItem onClick={() => exportJson(result)}>{t('detect.exportJson')}</DropdownMenuItem></DropdownMenuGroup></DropdownMenuContent>
               </DropdownMenu>}
               {result && result.results.length > 0 && <Button variant="outline" className="h-9" onClick={saveImage}>{t('detect.saveImage')}</Button>}
-              <Button className="h-9" onClick={restartAfterResult}>{t('detect.restart')}</Button>
+              <Button className="h-9" onClick={restart}>{t('detect.restart')}</Button>
             </>
           ) : phase === 'sampling' ? (
             <>

@@ -11,9 +11,8 @@ use serde_json::Value;
 use crate::ranker::Ranker;
 use crate::{Calibration, Error, codec};
 
-/// Data sources, tried in order. The second is JSDMirror, a jsDelivr mirror in mainland China, serving the
-/// `lmfpd-data` npm package with the same layout as the site's `/data/`.
-pub const DEFAULT_DATA_URLS: &[&str] = &["https://lm.ikale.io/data/", "https://cdn.jsdmirror.com/npm/lmfpd-data@latest/"];
+/// Default reference data served by this site.
+pub const DEFAULT_DATA_URLS: &[&str] = &["https://dubias.lily.lat/data/"];
 /// Bump when the bundle layout changes; older SDKs then refuse the data instead of misreading it.
 const DATA_SCHEMA: &str = "lmfpd-data-v1";
 const DETECTOR_SCHEMA: &str = "shared-detector-v2";

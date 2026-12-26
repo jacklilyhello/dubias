@@ -25,7 +25,7 @@ If the server requires a key on the preflight, `OPTIONS` returns 401 and the bro
 Configure CORS in the local API server or its reverse proxy:
 
 1. Handle `OPTIONS` before API key authentication. Return 200 or 204 for allowed origins.
-2. Set `Access-Control-Allow-Origin` to allow the actual page origin, for example `https://lm.ikale.io`. For a local deployment, use the page's protocol, hostname, and port.
+2. Set `Access-Control-Allow-Origin` to allow the actual page origin, for example `https://dubias.lily.lat`. For a local deployment, use the page's protocol, hostname, and port.
 3. Allow `POST` in `Access-Control-Allow-Methods`. In `Access-Control-Allow-Headers`, allow the headers listed by the preflight. Chat Completions and Responses need `authorization, content-type`. Gemini API needs `x-goog-api-key, content-type`. Messages also needs `x-api-key, anthropic-version, anthropic-dangerous-direct-browser-access`, plus `anthropic-beta` when a fast service tier is enabled.
 4. Keep API key authentication on actual `POST` requests. Include CORS headers that allow the page origin on both successful and error responses.
 
@@ -77,14 +77,14 @@ When a direct request fails at the network level, the browser cannot identify wh
 
 <Tabs items={['This site', 'Own Worker']}>
   <Tab value="This site">
-    The proxy this site provides, at `/api/proxy`, implemented as a Cloudflare Pages server function. It does not store API keys or log request content. If you deploy the website yourself on a static host without server functions, such as GitHub Pages, this proxy does not exist and you need to choose "Own Worker"; Auto also uses this proxy when the API does not allow direct calls.
+    Requests go through [dubias.lily.lat/api/proxy](https://dubias.lily.lat/api/proxy). The proxy sees your key. Its code does not save credentials or request bodies. On static-only hosts, use Direct or your own Worker.
   </Tab>
   <Tab value="Own Worker">
     Enter the address of the Worker you deployed, for example `https://dubias-api-proxy.<subdomain>.workers.dev`. Only HTTPS is accepted. For local testing, `http://localhost` or `http://127.0.0.1` also works. The address is saved as you type, and if you clear it or change it to an invalid address, the saved address is cleared too. Requests are then not sent: the page shows a message, focuses the address field, and does not switch to this site's proxy.
 
     After you choose "Own Worker", a "Check proxy" button and a "Deploy your own Worker" area appear below, with two entries, "Deploy to Cloudflare" and "Open in the Playground". For how they differ and the steps, see [Own Worker proxy](../deployment/worker.mdx). How your Worker handles the API key depends on the code you deployed, and this site cannot confirm it.
 
-    Using your own Worker on lm.ikale.io needs no settings change. When the page is not on lm.ikale.io (for example, a site you deployed yourself), add the page's origin to the Worker's `ALLOWED_ORIGINS`, and the "Deploy your own Worker" area shows a hint when this applies. An origin is the protocol, domain, and port of a URL, such as `https://example.com`. For a page hosted on GitHub Pages, the origin is `https://<username>.github.io`, without the repository name. For how to set it, see [Own Worker proxy](../deployment/worker.mdx).
+    Using your own Worker on dubias.lily.lat needs no settings change. When the page is not on dubias.lily.lat (for example, a site you deployed yourself), add the page's origin to the Worker's `ALLOWED_ORIGINS`, and the "Deploy your own Worker" area shows a hint when this applies. An origin is the protocol, domain, and port of a URL, such as `https://example.com`. For a page hosted on GitHub Pages, the origin is `https://<username>.github.io`, without the repository name. For how to set it, see [Own Worker proxy](../deployment/worker.mdx).
   </Tab>
 </Tabs>
 
@@ -92,7 +92,7 @@ When a direct request fails at the network level, the browser cannot identify wh
 
 | Result | Possible cause | What to do |
 | --- | --- | --- |
-| The Worker is available | It returned `{"service":"dubias-api-proxy"}`. A Worker deployed before the rename returns `fingerpoint-api-proxy`, which also works | Nothing |
+| The Worker is available | It returned `{"service":"dubias-api-proxy"}` | No action needed |
 | The address responded, but this page cannot read the response | The address is not a Dubias proxy, or the Worker's `ALLOWED_ORIGINS` does not include the origin of the current page | Check that the address is the Worker you deployed, then add the current page's origin to `ALLOWED_ORIGINS` |
 | The address responded, but it is not a Dubias proxy | The address points to another service | Check that you entered the Worker's address |
 | The address cannot be reached | A DNS, certificate, or network problem | Check the address and your network |

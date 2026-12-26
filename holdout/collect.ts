@@ -27,7 +27,7 @@ await mkdir(lock).catch(() => { throw new Error('A holdout collector is already 
 try {
   const saved: CollectionManifest | undefined = await json(manifestPath).catch((error: any) => { if (error.code !== 'ENOENT') throw error })
   // The keyed catalogue omits some models the key can still call; map against the public listing.
-  const catalogueResponse = await fetch(endpoint + '/models', {headers: {'User-Agent': 'ModelTrace/1.0'}, signal: AbortSignal.timeout(30000)})
+  const catalogueResponse = await fetch(endpoint + '/models', {headers: {'User-Agent': 'Dubias/1.0'}, signal: AbortSignal.timeout(30000)})
   if (!catalogueResponse.ok) throw new Error(`Model catalogue HTTP ${catalogueResponse.status}`)
   const catalogue = (await catalogueResponse.json() as any).data
   const bank = await json(join(root, 'data/unified_bank.json'))
@@ -139,7 +139,7 @@ try {
           else if (target.reasoning_override) body.reasoning = target.reasoning_override
           if (target.provider_override) body.provider = target.provider_override
         }
-        const headers: Record<string, string> = {'Content-Type': 'application/json', Authorization: 'Bearer ' + key, 'User-Agent': 'ModelTrace/1.0'}
+        const headers: Record<string, string> = {'Content-Type': 'application/json', Authorization: 'Bearer ' + key, 'User-Agent': 'Dubias/1.0'}
         if (target.format === 'anthropic') {headers['x-api-key'] = key; headers['anthropic-version'] = '2023-06-01'}
         if (target.format === 'responses' && !original) headers['X-OpenRouter-Metadata'] = 'enabled'
         const baseUrl = original ? target.endpoint! : endpoint

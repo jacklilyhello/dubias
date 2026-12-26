@@ -19,11 +19,9 @@ import (
 	"github.com/klauspost/compress/zstd"
 )
 
-// DefaultDataURLs are the sources Load tries in order. The second is JSDMirror, a jsDelivr mirror in mainland China
-// serving the lmfpd-data npm package, which has the same layout as the site's /data/.
+// DefaultDataURLs points Load at the data deployed with this site.
 var DefaultDataURLs = []string{
-	"https://lm.ikale.io/data/",
-	"https://cdn.jsdmirror.com/npm/lmfpd-data@latest/",
+	"https://dubias.lily.lat/data/",
 }
 
 const (

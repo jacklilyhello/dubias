@@ -1,0 +1,51 @@
+name: Sample for Dubias
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Provider
+        required: true
+        type: choice
+        options: [openai, anthropic, gemini, google-cloud, azure, openrouter]
+      model:
+        description: Official model ID
+        required: true
+        type: string
+      deployment:
+        description: Azure deployment (optional)
+        type: string
+      effort:
+        description: Reference reasoning effort (optional)
+        type: string
+      high_effort:
+        description: Comparison effort or skip (optional)
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  sample:
+    uses: jacklilyhello/dubias/.github/workflows/attested-sampling.yml@ae1b814749f5f13738b3bc3a36c0f8203b067952
+    with:
+      platform: ${{ inputs.platform }}
+      model: ${{ inputs.model }}
+      deployment: ${{ inputs.deployment }}
+      effort: ${{ inputs.effort }}
+      high_effort: ${{ inputs.high_effort }}
+    secrets:
+      PROVIDER_KEY: ${{ secrets.PROVIDER_KEY }}
+      OPENAI_IDENTITY_PROVIDER_ID: ${{ secrets.OPENAI_IDENTITY_PROVIDER_ID }}
+      OPENAI_SERVICE_ACCOUNT_ID: ${{ secrets.OPENAI_SERVICE_ACCOUNT_ID }}
+      ANTHROPIC_FEDERATION_RULE_ID: ${{ secrets.ANTHROPIC_FEDERATION_RULE_ID }}
+      ANTHROPIC_ORGANIZATION_ID: ${{ secrets.ANTHROPIC_ORGANIZATION_ID }}
+      ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
+      GOOGLE_CLOUD_PROJECT: ${{ secrets.GOOGLE_CLOUD_PROJECT }}
+      GOOGLE_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
+      GOOGLE_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
+      AZURE_RESOURCE: ${{ secrets.AZURE_RESOURCE }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}

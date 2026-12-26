@@ -6,7 +6,7 @@
   "cloudflare": {
     "bindings": {
       "ALLOWED_ORIGINS": {
-        "description": "Comma-separated origins of the pages that may call this proxy, such as `https://lm.ikale.io`. Add the origin of your own deployment of the web app, or use `*` to allow any site."
+        "description": "Comma-separated origins of the pages that may call this proxy, such as `https://dubias.lily.lat`. Add the origin of your own deployment of the web app, or use `*` to allow any site."
       }
     }
   }

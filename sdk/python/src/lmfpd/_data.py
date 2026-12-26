@@ -20,11 +20,9 @@ from ._analysis import Scorer
 from ._codec import decode_detector
 from ._types import LmfpdError
 
-#: Data sources, tried in order. The mirror is JSDMirror, a jsDelivr mirror in mainland China, serving the
-#: `lmfpd-data` npm package with the same layout as the site's `/data/`.
+#: Override this source to use a local directory or private mirrors.
 DEFAULT_DATA_URLS: tuple[str, ...] = (
-    "https://lm.ikale.io/data/",
-    "https://cdn.jsdmirror.com/npm/lmfpd-data@latest/",
+    "https://dubias.lily.lat/data/",
 )
 # Bump when the bundle layout changes; older SDKs then refuse the data instead of misreading it.
 _DATA_SCHEMA = "lmfpd-data-v1"

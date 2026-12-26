@@ -6,7 +6,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { FingerprintPalette } from '@/components/fingerprint-palette'
 import { PixelShader } from '@/components/pixel-shader'
-import { SponsorLink } from '@/components/sponsor-link'
+import { SITE_HOST } from '../../../shared/site'
 import type { Mode } from '@/components/sample-card'
 import { useI18n } from '@/i18n'
 import { brandLogos } from '@/lib/brand-logos'
@@ -82,7 +82,7 @@ export function ResultPanel({ result, palette, anomalous, mode, onReplacePrompts
                 : <AnimatedPercent value={topConfidence} className="text-display-number" />}
               <span className="text-meta text-muted-foreground">{t('detect.confidence')}</span>
               <span className="text-meta text-muted-foreground">
-                {t('detect.resultSourceBefore')}<span className="fp-mono">lm.ikale.io</span>{t('detect.resultSourceAfter')}
+                {t('detect.resultSourceBefore')}<span className="fp-mono">{SITE_HOST}</span>{t('detect.resultSourceAfter')}
               </span>
             </div>
           </div>
@@ -112,10 +112,7 @@ export function ResultPanel({ result, palette, anomalous, mode, onReplacePrompts
         </Alert>
       )}
       {!unscorable && (
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-body">
-          <p className="text-muted-foreground">{result.used_outputs < 3 ? t('detect.partialNote', { n: result.used_outputs }) : t('detect.rankingNote')}</p>
-          <SponsorLink slot="result" />
-        </div>
+        <p className="text-body text-muted-foreground">{result.used_outputs < 3 ? t('detect.partialNote', { n: result.used_outputs }) : t('detect.rankingNote')}</p>
       )}
       {!unscorable && (
         <div className="fp-card fp-custom-result-list">

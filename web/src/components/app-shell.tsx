@@ -11,13 +11,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Toaster } from '@/components/ui/sonner'
 import { PixelShader } from '@/components/pixel-shader'
 import { DetectorProgress } from '@/components/detector-progress'
-import { DisclaimerDialog } from '@/components/disclaimer-dialog'
 import brandLogo from '@/assets/branding/logo.webp'
 import { LOCALES, useI18n, type Locale } from '@/i18n'
 import { useMotionPreset } from '@/lib/motion'
 import { BankContext } from '@/lib/bank-context'
 import { docsHref } from '@/lib/docs'
-import { markStarVisited, REPOSITORY_URL } from '@/lib/star'
+import { BYLINE, OWNER_URL, REPOSITORY, REPOSITORY_URL } from '../../../shared/site'
 import * as client from '@/lib/client'
 import { loadDetector } from '@/lib/detector'
 import type { Bank } from '@lmfpd/shared/types'
@@ -154,23 +153,13 @@ export function AppShell({ detect }: { detect: ReactNode }) {
       <header className="fp-topbar">
         <div className="fp-topbar-inner">
           <div className="fp-topbar-start">
-            <div className="fp-brand relative">
+            <a className="fp-brand" href={OWNER_URL} target="_blank" rel="noopener noreferrer">
               <img src={brandLogo} alt="" width={32} height={32} className="fp-brand-mark" />
               <span className="fp-brand-text">
-                {/* Extend the home link over the logo, keeping the byline independently clickable. */}
-                <NavLink to="/" onClick={event => navigatePage(event, '/')} className="fp-brand-title after:absolute after:inset-0">
-                  {t('app.name')}
-                </NavLink>
-                <a
-                  className="fp-brand-byline relative hover:underline underline-offset-2"
-                  href="https://ikale.io/?utm_source=dubias&utm_medium=referral&utm_campaign=byline"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  by Ikaleio
-                </a>
+                <span className="fp-brand-title">{t('app.name')}</span>
+                <span className="fp-brand-byline">{BYLINE}</span>
               </span>
-            </div>
+            </a>
             <DetectorProgress />
           </div>
           <nav ref={navRef} className="fp-nav" aria-label={t('app.navigation')}>
@@ -186,9 +175,9 @@ export function AppShell({ detect }: { detect: ReactNode }) {
           <div className="fp-topbar-actions flex items-center gap-1 justify-self-end">
             <a className="fp-repository-link" href={REPOSITORY_URL} target="_blank" rel="noopener noreferrer" aria-label={t('app.repository')} title={t('app.repository')}>
               <GitBranch className="size-4" aria-hidden="true" />
-              <span>Ikaleio/dubias</span>
+              <span>{REPOSITORY}</span>
             </a>
-            <a className="fp-repository-star" href={REPOSITORY_URL} target="_blank" rel="noopener noreferrer" aria-label={t('app.star')} title={t('app.star')} onClick={markStarVisited}>
+            <a className="fp-repository-star" href={REPOSITORY_URL} target="_blank" rel="noopener noreferrer" aria-label={t('app.star')} title={t('app.star')}>
               <Star aria-hidden="true" />
               <span>Star</span>
             </a>
@@ -219,8 +208,6 @@ export function AppShell({ detect }: { detect: ReactNode }) {
         </p>
       </footer>
       <Toaster position="bottom-right" offset={toastOffset} mobileOffset={toastMobileOffset} />
-      {/* Embedded previews such as Umami heatmaps need an unobstructed page. */}
-      {window.self === window.top && <DisclaimerDialog />}
     </div>
   )
 }

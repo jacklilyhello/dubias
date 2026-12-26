@@ -1,15 +1,16 @@
 # lmfpd-sdk
 
-TypeScript SDK for [lmfpd](https://lm.ikale.io), the language-model fingerprint detector. It scores saved replies to
+TypeScript SDK for [lmfpd](https://dubias.lily.lat), the language-model fingerprint detector. It scores saved replies to
 the number challenge, generates challenges, and runs one live detection round against an OpenAI Responses, Chat
 Completions, or Anthropic Messages API. Rust, Go, and Python SDKs with the same results live beside this package.
 
 The results are a closed-set ranking within the reference bank. They are not identity confirmation.
 
-Documentation: https://lm.ikale.io/docs/en/sdk
+Documentation: https://dubias.lily.lat/docs/en/sdk
 
 ```sh
-npm install lmfpd-sdk   # Node 22+ or Bun 1.5.0+
+# Run bun install --frozen-lockfile and bun run build:sdk at the repository root first.
+npm install /path/to/dubias/dist/lmfpd-sdk
 ```
 
 ```ts
@@ -29,11 +30,7 @@ console.log(result.analysis?.prediction ?? result.error)
 
 ## Reference data
 
-The package contains no reference data. `loadDetector()` downloads the detector (about 7.5 MB compressed) from the
-first working source in `DEFAULT_DATA_URLS`:
-
-1. `https://lm.ikale.io/data/`
-2. `https://cdn.jsdmirror.com/npm/lmfpd-data@latest/`, a mirror in mainland China
+The default source is `https://dubias.lily.lat/data/`. A fresh cache downloads the detector (about 7.5 MB compressed).
 
 The data is cached in one file, `<OS cache directory>/lmfpd/data.bin` by default (`cache` sets another). A load with
 a cache returns at once; when the cache was last checked `ttl` seconds ago or earlier (default 86400; 0 checks on every

@@ -2,26 +2,26 @@
 
 Go SDK for lmfpd, which identifies the language model behind a reply from the numbers it picks. It scores saved replies the same way as `fpd --input --json`, generates challenges, and runs one live detection round against an OpenAI, Anthropic, or Gemini API.
 
-Documentation: https://lm.ikale.io/docs/en/sdk
+Documentation: https://dubias.lily.lat/docs/en/sdk
 
 ```sh
-go get github.com/Ikaleio/dubias/sdk/go@latest
+go get github.com/jacklilyhello/dubias/sdk/go@main
 ```
 
-The module needs Go 1.23 or later. It uses `github.com/klauspost/compress` for zstd. Shortlist ranking runs in pure Go. Reuse the detector to retain the reference features and the latest shortlist fit. Versions 0.2.1 and earlier remain under the old module path `github.com/Ikaleio/lm-detector/sdk/go`. When upgrading from those versions, update the import path.
+The module needs Go 1.23 or later and uses the klauspost zstd decoder. Shortlist ranking runs in pure Go. Reuse the detector to retain the reference features and the latest shortlist fit.
 
 ## Loading data
 
 ```go
 d, err := lmfpd.Load(ctx, lmfpd.LoadOptions{})                                  // published data, cached
-d, err := lmfpd.Load(ctx, lmfpd.LoadOptions{Sources: []string{"projects/data"}}) // offline, from a directory
+d, err := lmfpd.Load(ctx, lmfpd.LoadOptions{Sources: []string{"dubias/data"}}) // offline, from a directory
 ```
 
 - No data ships inside the module, so new or retrained models do not need an SDK release.
-- `LoadOptions.Sources` lists base URLs, tried in order. The default is `DefaultDataURLs`: `https://lm.ikale.io/data/`, then `https://cdn.jsdmirror.com/npm/lmfpd-data@latest/`.
+- `LoadOptions.Sources` lists base URLs, tried in order. The default is `https://dubias.lily.lat/data/`.
   - Each source serves `bundle.json`, which carries the model list, and the zstd chunks of `shared_detector.bin`.
   - Only the detector is downloaded: about 7.5 MB compressed, 12.5 MB uncompressed. There is no sha256 check.
-- A single source that is not an `http(s)://` URL is a local directory, such as `projects/data` or a `fpd retrain --data-dir` output. `Load` reads its `unified_bank.json` and `shared_detector.bin` as they are, with no cache and no network.
+- A single source that is not an `http(s)://` URL is a local directory, such as `dubias/data` or a `fpd retrain --data-dir` output. `Load` reads its `unified_bank.json` and `shared_detector.bin` as they are, with no cache and no network.
 - `LoadOptions.Cache` is the cache file. The default is `<OS cache dir>/lmfpd/data.bin`, where the OS cache dir is `$XDG_CACHE_HOME`, `~/Library/Caches`, `%LOCALAPPDATA%`, or `~/.cache`.
 - `Load` serves from the cache (stale-while-revalidate):
   - When a cache file exists, `Load` returns it immediately.
