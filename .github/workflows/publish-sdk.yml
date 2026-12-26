@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   check:
+    if: vars.ENABLE_PACKAGE_RELEASES == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -102,7 +103,7 @@ jobs:
       - id: published
         shell: bash
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' -A 'lmfpd release (github.com/Ikaleio/dubias)' "https://crates.io/api/v1/crates/lmfpd/$VERSION")
+          code=$(curl -s -o /dev/null -w '%{http_code}' -A 'lmfpd release (github.com/jacklilyhello/dubias)' "https://crates.io/api/v1/crates/lmfpd/$VERSION")
           if [ "$code" = 200 ]; then echo "lmfpd $VERSION is already on crates.io."; echo "skip=true" >> "$GITHUB_OUTPUT"; fi
       - if: steps.published.outputs.skip != 'true'
         uses: rust-lang/crates-io-auth-action@v1
@@ -166,4 +167,4 @@ jobs:
           if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then echo "$tag already exists."; else
             git tag "$tag" "$GITHUB_SHA" && git push origin "refs/tags/$tag"
           fi
-          GOPROXY=https://proxy.golang.org go list -m "github.com/Ikaleio/dubias/sdk/go@v$VERSION"
+          GOPROXY=https://proxy.golang.org go list -m "github.com/jacklilyhello/dubias/sdk/go@v$VERSION"

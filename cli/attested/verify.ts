@@ -6,7 +6,7 @@ import { json, root } from '../../holdout/shared'
 import { summarize, type RunInfo } from './batch'
 
 interface Attestation { verificationResult: { signature: { certificate: { buildSignerDigest: string; runInvocationURI: string } } } }
-const workflow = 'Ikaleio/dubias/.github/workflows/attested-sampling.yml'
+const workflow = 'jacklilyhello/dubias/.github/workflows/attested-sampling.yml'
 
 function command(name: string, ...args: string[]) {
   try { return execFileSync(name, args, { encoding: 'utf8', cwd: root, stdio: 'pipe' }) }

@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   changes:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.ENABLE_PACKAGE_RELEASES == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:

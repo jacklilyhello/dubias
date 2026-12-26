@@ -52,7 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: Ikaleio/dubias
+          repository: jacklilyhello/dubias
           ref: ${{ job.workflow_sha }}
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -76,7 +76,7 @@ jobs:
           SAMPLER_SHA: ${{ job.workflow_sha }}
         run: |
           gh attestation verify attested.tar.zst --repo "$GITHUB_REPOSITORY" --signer-digest "$SAMPLER_SHA" \
-            --signer-workflow Ikaleio/dubias/.github/workflows/attested-sampling.yml
+            --signer-workflow jacklilyhello/dubias/.github/workflows/attested-sampling.yml
           tar --zstd -xf attested.tar.zst
           rm attested.tar.zst
 

@@ -131,7 +131,7 @@ const complete = sets.every(set => set.accepted === set.planned)
 console.table(sets.map(({ set, accepted, planned, attempts }) => ({ set, answers: `${accepted}/${planned}`, attempts })))
 if (process.env.GITHUB_STEP_SUMMARY) {
   const url = `https://github.com/${run.repository}/actions/runs/${run.run_id}`
-  const form = 'https://github.com/Ikaleio/dubias/new/main?' + new URLSearchParams({ filename: `submissions/${run.run_id}.md`, value: url })
+  const form = 'https://github.com/jacklilyhello/dubias/new/main?' + new URLSearchParams({ filename: `submissions/${run.run_id}.md`, value: url })
   await appendFile(process.env.GITHUB_STEP_SUMMARY, [
     `### ${label} through ${target.platform}`, '',
     '| Set | Answers | Attempts | Errors |', '| --- | --- | --- | --- |',
