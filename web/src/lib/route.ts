@@ -1,4 +1,5 @@
 import { coded } from '@lmfpd/shared/detection'
+import { PROXY_ERROR_STATUS, SITE_ORIGIN } from '@lmfpd/shared/site'
 import { headerOverrides } from '../../../worker/main.js'
 import { completionHeaders, isOpenCodeUrl, openCodeSessionId } from '@lmfpd/shared/completion-request'
 import type { ApiConfig } from '@lmfpd/shared/types'
@@ -26,8 +27,22 @@ export function parseCustomHeaders(text: string) {
   }
 }
 
-/** The relay strips upstream headers, so only its own 429 can carry this marker. */
-export function checkProxyResponse(response: Response) {
+/** Only negotiate error formatting with the same-origin site proxy. Custom Workers keep their original CORS contract. */
+export async function fetchProxy(endpoint: string, init: RequestInit) {
+  const site = endpoint === SITE_PROXY && window.location.origin === SITE_ORIGIN
+  if (site) {
+    const headers = new Headers(init.headers)
+    headers.set(PROXY_ERROR_STATUS, 'preserve')
+    init = { ...init, headers }
+  }
+  let response = await fetch(endpoint, init)
+  if (site && response.status === 400) {
+    const original = response.headers.get(PROXY_ERROR_STATUS)
+    if (original && /^4\d\d$/.test(original)) {
+      response = new Response(response.body, { status: Number(original), headers: response.headers })
+    }
+  }
+  // The relay strips upstream headers, so only its own 429 can carry this marker.
   if (response.status === 429 && response.headers.get('X-Dubias-Rate-Limited') === '1') {
     void response.body?.cancel()
     throw coded('Dubias proxy rate limit reached. Retry in a minute.', 'dubias_rate_limited', { httpStatus: 429 })

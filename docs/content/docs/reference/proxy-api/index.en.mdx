@@ -121,4 +121,6 @@ An error from the proxy itself looks like this. Some also have a `code`:
 
 The three header errors put their name in `message`, not in `code`.
 
-Errors from the API itself, such as 401 or 429, come back unchanged, and you need to take them up with the API provider. To tell whose 429 it is, look at the response headers: only this site's proxy sends `X-Dubias-Rate-Limited: 1`.
+When the API returns 401, check your key. If it returns 429, check your provider quota. The site proxy sets `X-Dubias-Rate-Limited: 1` only for its own limits.
+
+On `dubias.lily.lat`, a domain-wide error page can replace some 4xx responses with HTML. The detector requests `X-Dubias-Error-Status: preserve` on same-origin browser POSTs. For affected errors, the Worker returns HTTP 400 with the original status in `X-Dubias-Error-Status`. The page restores it before handling retries or displaying a message. Other clients may see the domain’s HTML error page. A self-deployed Worker uses the ordinary HTTP status codes.

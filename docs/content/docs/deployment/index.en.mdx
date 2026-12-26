@@ -48,6 +48,8 @@ After authenticating Wrangler, run `bun run deploy:proxy` from the repository ro
 
 Each Cloudflare location applies per-minute limits of 180 requests per source IP, 300 per regular destination domain and 1,500 per shared platform listed in the code. Redeploy the Worker separately after proxy or limit changes. For a personal relay, see [deploying a Worker](./worker.mdx).
 
+The Cloudflare configuration rule for host `dubias.lily.lat` disables automatic Web Analytics script injection. The [proxy status guide](../reference/proxy-api/index.mdx#errors) explains how the detector handles domain-wide HTML error pages.
+
 ## Updates and rollback
 
 Updates pass the [build and sync checks](../development/release.mdx). After deployment, check the footer revision, search, avatar, library and proxy. If a deployment fails in production, roll back to a verified deployment in Pages and commit the fix to the repository.

@@ -121,4 +121,6 @@ Messages 的 `max_tokens` 必填，最大 8192。Responses 的 `store` 只能是
 
 三种请求头报错的名字写在 `message` 里，不在 `code` 里。
 
-接口自己返回的 401、429 等错误会原样传回来，要找接口的服务商解决。分不清 429 是谁发的，就看响应头：只有本站代理限流时才有 `X-Dubias-Rate-Limited: 1`。
+接口返回 401 时检查密钥，返回 429 时检查供应商配额。只有本站代理自身限流时才有 `X-Dubias-Rate-Limited: 1`。
+
+`dubias.lily.lat` 的全域错误页可能把部分 4xx 响应替换成 HTML。检测页发送同源 POST 时带上 `X-Dubias-Error-Status: preserve`。遇到这类错误，Worker 通过 HTTP 400 保留错误正文，用 `X-Dubias-Error-Status` 返回原始状态码。页面先还原状态码，再决定是否重试和显示什么提示。其他客户端可能收到域名的通用错误页。自建 Worker 沿用标准 HTTP 状态码。

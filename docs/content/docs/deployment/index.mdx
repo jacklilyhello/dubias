@@ -48,6 +48,8 @@ bun run preview:pages
 
 每个 Cloudflare 节点按分钟限流。单个来源 IP 上限为 180 次，一般目标域名为 300 次，代码列出的共享平台为 1,500 次。代理代码或限流配置有修改时，单独更新 Worker。若需要使用自己的转发服务，参阅[自建 Worker](./worker.mdx)。
 
+Cloudflare 配置规则只对主机 `dubias.lily.lat` 关闭 Web Analytics 自动脚本注入。现有全域错误页的处理方式见[代理状态码](../reference/proxy-api/index.mdx#errors)。
+
 ## 更新与回退
 
 更新先经过[构建和同步检查](../development/release.mdx)。生产发布后，核对页脚提交号、文档搜索、头像、样本库和代理响应。若发布异常，在 Pages 的部署历史中选择上一个验证过的生产版本回退，并在仓库提交修复。

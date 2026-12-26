@@ -8,7 +8,7 @@ import {
   type ModelsTransport,
 } from '@lmfpd/shared/model-list'
 import type { Route } from '@/lib/client'
-import { checkProxyResponse, connectionSetting, directHeaders, directInit, SITE_PROXY } from '@/lib/route'
+import { connectionSetting, directHeaders, directInit, fetchProxy, SITE_PROXY } from '@/lib/route'
 
 function placeholderKey(apiKey: string): string {
   return apiKey.trim() || 'sk-none'
@@ -50,7 +50,7 @@ function proxyModelsTransport(endpoint: string): ModelsTransport {
       Authorization: `Bearer ${placeholderKey(config.apiKey)}`,
       Accept: 'application/json',
     }
-    return fetch(endpoint, {
+    return fetchProxy(endpoint, {
       method: 'POST',
       headers,
       body: JSON.stringify({
@@ -64,7 +64,7 @@ function proxyModelsTransport(endpoint: string): ModelsTransport {
       redirect: 'error',
       credentials: 'omit',
       cache: 'no-store',
-    }).then(checkProxyResponse)
+    })
   }
 }
 
