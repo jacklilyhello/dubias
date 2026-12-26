@@ -4,7 +4,7 @@ on:
   schedule:
     # GitHub cron has no continuous 72-hour interval. This timer only reads our
     # own timestamp. Never query the parent until 259200 seconds have elapsed.
-    - cron: '37 * * * *'
+    - cron: '9 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -57,6 +57,16 @@ jobs:
       source: ${{ steps.probe.outputs.source }}
       target: ${{ steps.probe.outputs.target }}
     steps:
+      # Record an attempt first, so a failed API request cannot cause hourly upstream requests.
+      - name: Start the 72-hour interval
+        run: date -u -Iseconds > "$RUNNER_TEMP/check.txt"
+      - name: Save the check timestamp without committing to main
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dubias-upstream-check-v1
+          path: ${{ runner.temp }}/check.txt
+          retention-days: 30
+          if-no-files-found: error
       - id: probe
         name: Check identity, branch and ancestry
         env:
@@ -68,7 +78,7 @@ jobs:
           base=$(gh api "repos/$GITHUB_REPOSITORY/contents/maintenance/upstream.sha?ref=$GITHUB_SHA" --jq .content | base64 -d)
           target=$(gh api "repos/$source/commits/main" --jq .sha)
           [[ "$base" =~ ^[a-f0-9]{40}$ && "$target" =~ ^[a-f0-9]{40}$ ]]
-          printf 'Checked main at %s UTC. Upstream revision: %s\n' "$(date -u -Iseconds)" "$target" | tee "$RUNNER_TEMP/check.txt" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Checked main at %s UTC. Upstream revision: %s\n' "$(date -u -Iseconds)" "$target" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$base" == "$target" ]]; then
             echo "Already up to date." >> "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -77,14 +87,6 @@ jobs:
           [[ "$status" == ahead ]] || { echo "The upstream history diverged. Review required."; exit 1; }
           echo "source=$source" >> "$GITHUB_OUTPUT"
           echo "target=$target" >> "$GITHUB_OUTPUT"
-      - name: Save the check timestamp without committing to main
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: dubias-upstream-check-v1
-          path: ${{ runner.temp }}/check.txt
-          retention-days: 30
-          if-no-files-found: ignore
 
   validate:
     name: Build without write access

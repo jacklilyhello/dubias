@@ -11,3 +11,12 @@
 
 /docs/api/search
   Content-Type: application/json; charset=utf-8
+
+# React Router loads each documentation page via its .data file. Avoid a redundant
+# speculative HTML request to the uncacheable route when a reader follows a link.
+/docs/*
+  Speculation-Rules: "/docs-prefetch.json"
+
+/docs-prefetch.json
+  Content-Type: application/speculationrules+json
+  Cache-Control: public, max-age=3600

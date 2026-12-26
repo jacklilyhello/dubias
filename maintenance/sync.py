@@ -11,7 +11,7 @@ BASELINE = "maintenance/upstream.sha"
 # These are owned by the fork, even if an upstream release deletes or renames them.
 OWNED = {
     "AGENTS.md", "LICENSE", "shared/site.ts", "web/design.md", "web/public/_headers",
-    "web/public/_routes.json", "web/public/404.html", "wrangler.jsonc", "wrangler.proxy.jsonc",
+    "web/public/docs-prefetch.json", "web/public/_routes.json", "web/public/404.html", "wrangler.jsonc", "wrangler.proxy.jsonc",
     "worker/wrangler.json", "vercel.json", "data/collections/README.md", "docs/site.config.ts", "docs/scripts/update-batches.ts",
     "web/telemetry.json", "web/src/components/disclaimer-dialog.tsx",
     "web/src/components/manual-poll.tsx", "web/src/components/poll-model-picker.tsx",

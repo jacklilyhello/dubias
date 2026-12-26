@@ -17,7 +17,7 @@ bun run build
 
 ## 上游同步
 
-[同步工作流](https://github.com/jacklilyhello/dubias/actions/workflows/sync-upstream.yml)每隔 **72 小时**检查一次上游。定时任务先读取上一次的检查时间，尚未满 72 小时就退出，不访问上游。GitHub 排队或延迟可能使实际检查稍晚。需要立即检查时，在 Actions 选择 **Run workflow**，分支选 `main`。
+[同步工作流](https://github.com/jacklilyhello/dubias/actions/workflows/sync-upstream.yml)每隔 **72 小时**检查一次上游。GitHub 每小时第 9 分钟唤醒计时任务。它只读取本仓库的检查时间，满 72 小时后才查询上游。查询开始时先保存时间，因此即使接口暂时故障也不会每小时重试。GitHub 排队或延迟可能使实际检查稍晚。需要立即检查时，在 Actions 选择 **Run workflow**，分支选 `main`。
 
 1. 以 `maintenance/upstream.sha` 记录的提交为起点，只取新增变更。
 2. 保留本仓库的站点配置、头像、工作流、部署文件和本地修改。不能安全合并的文件需要人工检查。

@@ -17,7 +17,7 @@ The deployment directory is `web/dist/`. Check `docs/llms.txt`, `docs/llms-full.
 
 ## Upstream updates
 
-The [sync workflow](https://github.com/jacklilyhello/dubias/actions/workflows/sync-upstream.yml) checks upstream every **72 hours**. A scheduled run reads the last check time and exits without contacting upstream if the interval has not elapsed. GitHub scheduling and queues can delay a check. To check immediately, select **Run workflow** on `main` in Actions.
+The [sync workflow](https://github.com/jacklilyhello/dubias/actions/workflows/sync-upstream.yml) checks upstream every **72 hours**. GitHub wakes the timer nine minutes past the hour. It reads only this repository’s last check time until 72 hours have passed. Recording the attempt before contacting upstream prevents hourly retries during outages. GitHub scheduling and queues can delay a check. To check immediately, select **Run workflow** on `main` in Actions.
 
 1. Read `maintenance/upstream.sha` and compute the upstream changes since that commit.
 2. Keep the site configuration, avatar, workflows, deployment files and local edits. Files that cannot be merged safely need review.
