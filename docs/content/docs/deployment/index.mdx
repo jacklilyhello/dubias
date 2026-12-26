@@ -1,7 +1,6 @@
 ---
 title: 部署到 Cloudflare
 description: 从 jacklilyhello/dubias 构建检测页、中英文文档、参考数据和同源 API 代理，绑定 dubias.lily.lat。
-icon: Cloud
 ---
 
 [Dubias](https://dubias.lily.lat/) 与[文档](https://dubias.lily.lat/docs/)使用同一个构建产物。生产代码来自 [jacklilyhello/dubias](https://github.com/jacklilyhello/dubias) 的 `main` 分支。站点的品牌链接指向 [Lily 的主页](https://www.lily.lat/)。
@@ -19,7 +18,7 @@ bun run build:pages
 bun run preview:pages
 ```
 
-打开 `http://127.0.0.1:8788/`。分别检查 `/#/library`、`/docs/`、`/docs/en/` 与 `/api/proxy`。正常的代理健康检查返回 `{"service":"dubias-api-proxy"}`，无需填写密钥。
+打开 `http://127.0.0.1:8788/`。分别检查 `/#/library`、`/docs/`、`/docs/en/` 与 `/api/proxy`。测试服务绑定时，先在另一个终端启动 `bunx wrangler dev -c wrangler.proxy.jsonc --port 8789`，然后用 `bun run preview:pages --service SITE_PROXY=dubias-lily-proxy` 代替上面的预览命令。代理健康检查不需要密钥，返回的 `service` 应为 `dubias-api-proxy`，还会列出支持的协议、模型列表和自定义请求头能力。
 
 ## Cloudflare Pages
 
@@ -33,7 +32,7 @@ bun run preview:pages
 | 输出 | `web/dist` |
 | 自定义域名 | [dubias.lily.lat](https://dubias.lily.lat/) |
 
-`wrangler.jsonc` 固定兼容日期并启用 `enable_request_signal`，让浏览器取消请求时代理可以停止转发。构建把 `api/proxy.ts` 编译为 `web/dist/_worker.js`。`web/public/_routes.json` 只把 `/api/proxy` 交给它，其他路径由 Pages 提供静态文件。
+首次发布时，先按下文部署 `dubias-lily-proxy`，再创建 Pages 项目。`wrangler.jsonc` 通过 `SITE_PROXY` 把生产和预览环境连接到这个 Worker。`enable_request_signal` 让代理在浏览器取消请求时停止转发。构建把 `api/proxy.ts` 编译为 `web/dist/_worker.js`。`web/public/_routes.json` 只把 `/api/proxy` 交给它，其他路径提供静态文件。
 
 ## 域名与缓存
 
@@ -43,9 +42,11 @@ bun run preview:pages
 
 ## 同源代理
 
-默认入口是 [dubias.lily.lat/api/proxy](https://dubias.lily.lat/api/proxy)。它接收带密钥的请求，校验来源与目标地址，然后转发至指定接口。健康检查只返回服务名称。发布网站无需提供模型密钥。
+[本站代理](https://dubias.lily.lat/api/proxy)由独立的 `dubias-lily-proxy` Worker 处理。它校验请求来源、目标和检测内容。模型密钥由使用者在检测时提供，部署时无需设置。
 
-如果需要对长连接、超时或错误响应单独管理，`wrangler.proxy.jsonc` 可将同一份入口独立部署到精确路由 `dubias.lily.lat/api/proxy`。启用该路由后，Worker 优先于 Pages，修改代理源码后也要更新该 Worker。个人使用另一台转发服务时，请按[自建 Worker](./worker.mdx)配置允许来源。
+授权 Wrangler 后，在仓库根目录执行 `bun run deploy:proxy`，按 `wrangler.proxy.jsonc` 发布 Worker 和精确路由 `dubias.lily.lat/api/proxy`。自定义域名通过这条路由访问代理，Pages 默认域名通过服务绑定访问同一个 Worker。
+
+每个 Cloudflare 节点按分钟限流。单个来源 IP 上限为 180 次，一般目标域名为 300 次，代码列出的共享平台为 1,500 次。代理代码或限流配置有修改时，单独更新 Worker。若需要使用自己的转发服务，参阅[自建 Worker](./worker.mdx)。
 
 ## 更新与回退
 

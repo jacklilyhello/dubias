@@ -26,7 +26,9 @@ workers.cloudflare.com deploy.workers.cloudflare.com developers.cloudflare.com
 dubias-api-proxy.example.workers.dev dubias-api-proxy
 developers.openai.com help.openai.com platform.claude.com support.claude.com
 docs.cloud.google.com learn.microsoft.com api-docs.deepseek.com
-arxiv.org proceedings.mlr.press www.semanticscholar.org
+arxiv.org proceedings.mlr.press www.semanticscholar.org link.springer.com bun.com
+192.168.1.20 203.0.113.10 nas console.cloud.google.com entra.microsoft.com platform.openai.com
+my-resource.openai.azure.com portal.azure.com
 """.split())
 SOURCES = [Path(p) for p in (
     "web/src", "web/public", "web/index.html", "web/vite.config.ts", "web/scripts",
@@ -119,7 +121,9 @@ def check_build():
         if path.name == "index.html":
             page = Page(path)
             page.feed(text)
-            if "docs" in path.parts:
+            if '<meta http-equiv="refresh"' in text:
+                require('href="/docs/' in text and 'url=/docs/' in text, f"{path}: unsafe redirect")
+            elif "docs" in path.parts:
                 pages += 1
                 require(page.brand and page.repo and "by Lily" in text, f"{path}: missing header links")
     require(pages >= 2, "Both documentation editions must be built")

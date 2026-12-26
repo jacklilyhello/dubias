@@ -1,66 +1,93 @@
 # 历史采样归档 · Historical samples
 
-[数据变更记录](https://dubias.lily.lat/docs/reference/data) · [Data history](https://dubias.lily.lat/docs/en/reference/data) · [当前参考库](https://github.com/jacklilyhello/dubias/tree/main/data)
+[搜索批次](https://dubias.lily.lat/docs/reference/data#batches) · [Search batches](https://dubias.lily.lat/docs/en/reference/data#batches) · [全部校验值 / Current checksums](https://github.com/jacklilyhello/dubias/blob/main/docs/content/batches.json)
 
-这里列出已有变更记录中 56 份不同的历史归档。本站不重新发布这些原始请求和回包。若你保留了原包，可以运行 `shasum -a 256 文件名`，与对应记录核对。破折号表示变更记录没有提供该文件的完整校验值。
+下表列出截至 2026 年 12 月 22 日的 83 份归档。本站不重新发布历史请求和回包。若你保留了原包，可运行 `shasum -a 256 文件名`，与对应记录核对。后续批次请查阅上方的完整索引。
 
-This index lists 56 distinct historical files named in the data history. The raw archives are not redistributed on this site. If you have an original file, compare `shasum -a 256 filename` with its entry below. A dash means no full checksum was recorded for this file.
+This snapshot lists 83 archives through December 22, 2026. The site does not redistribute historical requests or replies. Compare `shasum -a 256 filename` against the entry below. The links above include newer checksums as they become available.
 
-| 归档文件 / Archive | SHA-256 |
-| --- | --- |
-| <a name="batch-b34d0448f758"></a>`kimi-k3.2-flash-kimi-code-subscription-max-20261222.tar.zst` | `022865e2580be8b4a45b6fd177abf53738745b192950757430dc95772d580909` |
-| <a name="batch-3307dc672a0e"></a>`holdout-kimi-k3.2-flash.tar.zst` | `79e32d186c60f8eaa7d3bfe229e5bc658a1b28c09c77a05e44c27748bf9fb5da` |
-| <a name="batch-1a593e6e2e91"></a>`kimi-k3.2-flash-kimi-code-subscription-low-20261222.tar.zst` | `952b19c2c7c43ebe17d0854da49b4809b2fae4022e113bd53fab318d1838f3c7` |
-| <a name="batch-d8452eb72718"></a>`mistral-5-flash-openrouter-mistral-zdr-low-20261222.tar.zst` | `1d14a577249c12b4f1de03dc991e980a4a14ecee9d7063d064c1ae3e83adc29d` |
-| <a name="batch-6e43b4a1e08f"></a>`holdout-mistral-5-flash.tar.zst` | `76537114a42e64b95909824822898d4c3a01957a9a285267badea5e310756fd1` |
-| <a name="batch-8889536d5128"></a>`mistral-5-nano-openrouter-mistral-zdr-low-20261222.tar.zst` | `00ee09b055240924de9a159d35ed2b0046649520250e9d1b41cfea6af6437cef` |
-| <a name="batch-9120f2efc159"></a>`holdout-mistral-5-nano.tar.zst` | `6b29f881370be66fd3adeee92b952cfb2a2d6762de75c3918cb96b57ee04a5f3` |
-| <a name="batch-a5198cc1ddce"></a>`claude-opus-5.6-openrouter-anthropic-default-20261222.tar.zst` | `f4904a544c7a7b3b926127b8e3bfd28fa3ae19e04094b8cb8081ba4955610783` |
-| <a name="batch-c9428009443e"></a>`holdout-claude-opus-5.6.tar.zst` | `c47dfe3b9989487ab31a2d7c845642ee8d3c08fedf3c9a3430186c7352590427` |
-| <a name="batch-aff6533051e2"></a>`claude-sonnet-5.6-openrouter-anthropic-default-20261222.tar.zst` | `d13b441ba126072301b39dbdb5a28ac6ea93fca51b0fe8f9d4f04992b156c452` |
-| <a name="batch-cecd9a0dbc97"></a>`holdout-claude-sonnet-5.6.tar.zst` | `7f9e4c0f5de6a233cf0ea7e51c8f287605ee103531c42638e0059584e8443f6d` |
-| <a name="batch-8a9e47276857"></a>`gemini-helium-openrouter-google-ai-studio-low-20261219-r2-r4.tar.zst` | `28ef43f40b08a11f150b26345cac0fa71da6107b932ebd4b2d336ac81da522b8` |
-| <a name="batch-6014e46fa927"></a>`holdout-gemini-helium.tar.zst` | `b827f4334cbcdebfbe02f274827b9c75f10fa53d407ea0dd3abac136a719457d` |
-| <a name="batch-eb95ec1fa434"></a>`gemini-helium-openrouter-google-ai-studio-low-20261219.tar.zst` | `32cd230a97f6dbcfd6fb465e9e4b631db4160cb9b7ef0324ad4229f6d4caa865` |
-| <a name="batch-a30a90388f3a"></a>`gpt-astra-sol-openrouter-openai-xhigh-max-20261217.tar.zst` | `ba27b09a46cfc05f36b262dc1329f58df80c39f1026ca70e403e08a6d1ea227a` |
-| <a name="batch-9f422b44e58f"></a>`holdout-gpt-astra-sol-openrouter-openai-xhigh-max-20261217.tar.zst` | `6276bbd72464c9e6832533a0140471b6087715e91c221cf6f267283a8daeeefa` |
-| <a name="batch-2ca94d40d30a"></a>`deepseek-v4.1-flash-1214-openrouter-deepseek-low-20261214.tar.zst` | `efbba87b1db621de2b9c4b66936cbfb41b120a34a245b130941bf5f153d89ca4` |
-| <a name="batch-d466237d72dc"></a>`holdout-deepseek-v4.1-flash-1214.tar.zst` | `f7640a8ae90036352d214ecd3dec821421115f16bfed1d461854268474ef33f3` |
-| <a name="batch-6f1469fb7c36"></a>`gpt-6.3-astra-openrouter-openai-low-20261212.tar.zst` | `9ad42b9c89698c4479c373a20a89cf50e09553b140d67062394c5c4e85719d6b` |
-| <a name="batch-4583322b0aa1"></a>`holdout-gpt-6.3-astra.tar.zst` | `ed34403d6213f6d027bcec60eeb89d24455282404b16bc6fe9752c38cfbaa793` |
-| <a name="batch-fde5bd0d01f7"></a>`muse-ember-1.1-openrouter-meta-low-20261209.tar.zst` | `89d9c8ed4d3ada05645bfe8e0db6c9688c5c5bf03cf1fc3bcb9246d1e3ee6433` |
-| <a name="batch-b0acdb5f2284"></a>`holdout-muse-ember-1.1.tar.zst` | `98585f8126f57e731fb803584b6f9b3ea436a18c8f63de581ba335cf467aac45` |
-| <a name="batch-6f009096c160"></a>`qwen4-35b-a3b-openrouter-alibaba-minimal-20261205.tar.zst` | `f64d28b97f55413e000ebb085d21329ed23e8dd7eae2a0fcc7f3198ef1851a66` |
-| <a name="batch-7c4de4e0e3e9"></a>`holdout-qwen4-35b-a3b.tar.zst` | `1b44e769c227981019b02628d861af93b454892a145b32de2d3fb9c62a4a5bca` |
-| <a name="batch-049d83cce815"></a>`holdout-raw-traces-2026-12-05.tar.zst` | `d2bae624a19adcca3540259a1fad4ab8be25ed9eb379cdba1c87309239dfe83c` |
-| <a name="batch-0fe230b6868b"></a>`minimax-m4-openrouter-minimax-low-20261204.tar.zst` | — |
-| <a name="batch-e204b66a4233"></a>`step-5-openrouter-stepfun-fp8-low-20261201.tar.zst` | — |
-| <a name="batch-557c07b93d70"></a>`gemini-4-route-resample-20261119.tar.zst` | — |
-| <a name="batch-ace8f91d1f30"></a>`swe-2.1-devin-cli-max-20261125.tar.zst` | — |
-| <a name="batch-20a7e0a7fc11"></a>`claude-opus-5-openrouter-anthropic-label-preview-20261130.tar.zst` | — |
-| <a name="batch-9d595de4d74d"></a>`claude-sonnet-5-openrouter-anthropic-20261130.tar.zst` | — |
-| <a name="batch-ed663712b925"></a>`qwen4-max-openrouter-alibaba-minimal-20261129.tar.zst` | — |
-| <a name="batch-26cf8fb16378"></a>`glm-5.4-z-ai-coding-plan-20261123.tar.zst` | — |
-| <a name="batch-dc25a01c9222"></a>`gemini-4-neon-openrouter-google-vertex-global-low-20261119.tar.zst` | — |
-| <a name="batch-52880cf422f1"></a>`gpt-6.2-astra-openrouter-openai-low-20261118.tar.zst` | — |
-| <a name="batch-7a728f410b98"></a>`gpt-6.2-sol-openrouter-openai-low-20261118.tar.zst` | — |
-| <a name="batch-fb5f94f53443"></a>`gemini-4-argon-openrouter-google-vertex-us-low-20261111.tar.zst` | — |
-| <a name="batch-920f08e47024"></a>`gemini-4-carbon-openrouter-google-vertex-us-low-20261111.tar.zst` | — |
-| <a name="batch-eb7f5ba1b45b"></a>`claude-fable-5.2-openrouter-anthropic-low-20261110.tar.zst` | — |
-| <a name="batch-acb9f2702ce7"></a>`muse-ember-openrouter-meta-low-20261110.tar.zst` | — |
-| <a name="batch-a4a5e803657f"></a>`openpangu-2.0-pro-huaweicloud-none-20261103.tar.zst` | — |
-| <a name="batch-c45cb50cf1ad"></a>`openpangu-2.0-flash-huaweicloud-none-20261103.tar.zst` | — |
-| <a name="batch-3d9cade8778a"></a>`gpt-6.1-terra-openrouter-openai-low-20261027.tar.zst` | — |
-| <a name="batch-582e7c48a44a"></a>`minimax-m3.1-flash-openrouter-minimax-low-20261025.tar.zst` | — |
-| <a name="batch-7a3370d06d5e"></a>`gemini-3.5-flash-lite-openrouter-google-ai-studio-minimal-20261024.tar.zst` | — |
-| <a name="batch-f8303df7966d"></a>`kimi-k3.1-pro-openrouter-moonshotai-none-20261024.tar.zst` | — |
-| <a name="batch-a72d4f0ed04d"></a>`deepseek-v4.1-flash-1017-openrouter-deepseek-low-20261017.tar.zst` | — |
-| <a name="batch-3e72c428e5ea"></a>`muse-wonder-openrouter-meta-low-20261013.tar.zst` | — |
-| <a name="batch-bad12a0da853"></a>`claude-haiku-5.5-openrouter-anthropic-low-20261008.tar.zst` | — |
-| <a name="batch-b8da6578951b"></a>`seed-qwen-20261003.tar.zst` | — |
-| <a name="batch-4d159b9f4bbf"></a>`gpt-6.1-sol-openrouter-openai-20260930.tar.zst` | — |
-| <a name="batch-f94cd8a9e899"></a>`claude-sonnet-5.5-openrouter-anthropic-20260929.tar.zst` | — |
-| <a name="batch-88b563f78df6"></a>`gpt-6-sol-openai-direct-20260928.tar.zst` | — |
-| <a name="batch-dcd714e56399"></a>`gpt-6-sol-openai-direct-cc-20260928.tar.zst` | — |
-| <a name="batch-39065c5bedf7"></a>`deepseek-v4-flash-0731-siliconflow-20260926.tar.zst` | — |
-| <a name="batch-485ad14785a8"></a>`kimi-k3-moonshotai-20260914.tar.zst` | — |
+| 归档文件 / Archive | 日期 / Date | 字节 / Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| `kimi-k3.2-flash-kimi-code-subscription-max-20261222.tar.zst` | 2026-12-22 | 235514 | `022865e2580be8b4a45b6fd177abf53738745b192950757430dc95772d580909` |
+| `holdout-kimi-k3.2-flash.tar.zst` | 2026-12-22 | 71025 | `79e32d186c60f8eaa7d3bfe229e5bc658a1b28c09c77a05e44c27748bf9fb5da` |
+| `kimi-k3.2-flash-kimi-code-subscription-low-20261222.tar.zst` | 2026-12-22 | 90737 | `952b19c2c7c43ebe17d0854da49b4809b2fae4022e113bd53fab318d1838f3c7` |
+| `holdout-mistral-5-nano.tar.zst` | 2026-12-22 | 192167 | `6b29f881370be66fd3adeee92b952cfb2a2d6762de75c3918cb96b57ee04a5f3` |
+| `mistral-5-nano-openrouter-mistral-zdr-low-20261222.tar.zst` | 2026-12-22 | 1078406 | `00ee09b055240924de9a159d35ed2b0046649520250e9d1b41cfea6af6437cef` |
+| `holdout-mistral-5-flash.tar.zst` | 2026-12-22 | 69916 | `76537114a42e64b95909824822898d4c3a01957a9a285267badea5e310756fd1` |
+| `mistral-5-flash-openrouter-mistral-zdr-low-20261222.tar.zst` | 2026-12-22 | 632556 | `1d14a577249c12b4f1de03dc991e980a4a14ecee9d7063d064c1ae3e83adc29d` |
+| `claude-sonnet-5.6-openrouter-anthropic-default-20261222.tar.zst` | 2026-12-22 | 117093 | `d13b441ba126072301b39dbdb5a28ac6ea93fca51b0fe8f9d4f04992b156c452` |
+| `holdout-claude-sonnet-5.6.tar.zst` | 2026-12-22 | 13809 | `7f9e4c0f5de6a233cf0ea7e51c8f287605ee103531c42638e0059584e8443f6d` |
+| `claude-opus-5.6-openrouter-anthropic-default-20261222.tar.zst` | 2026-12-22 | 88407 | `f4904a544c7a7b3b926127b8e3bfd28fa3ae19e04094b8cb8081ba4955610783` |
+| `holdout-claude-opus-5.6.tar.zst` | 2026-12-22 | 9846 | `c47dfe3b9989487ab31a2d7c845642ee8d3c08fedf3c9a3430186c7352590427` |
+| `gemini-helium-openrouter-google-ai-studio-low-20261219-r2-r4.tar.zst` | 2026-12-18 | 534905 | `28ef43f40b08a11f150b26345cac0fa71da6107b932ebd4b2d336ac81da522b8` |
+| `gemini-helium-openrouter-google-ai-studio-low-20261219.tar.zst` | 2026-12-18 | 182975 | `32cd230a97f6dbcfd6fb465e9e4b631db4160cb9b7ef0324ad4229f6d4caa865` |
+| `holdout-gemini-helium.tar.zst` | 2026-12-18 | 34630 | `b827f4334cbcdebfbe02f274827b9c75f10fa53d407ea0dd3abac136a719457d` |
+| `gpt-astra-sol-openrouter-openai-xhigh-max-20261217.tar.zst` | 2026-12-17 | 9405690 | `ba27b09a46cfc05f36b262dc1329f58df80c39f1026ca70e403e08a6d1ea227a` |
+| `holdout-gpt-astra-sol-openrouter-openai-xhigh-max-20261217.tar.zst` | 2026-12-17 | 3317546 | `6276bbd72464c9e6832533a0140471b6087715e91c221cf6f267283a8daeeefa` |
+| `deepseek-v4.1-flash-1214-openrouter-deepseek-low-20261214.tar.zst` | 2026-12-14 | 569011 | `efbba87b1db621de2b9c4b66936cbfb41b120a34a245b130941bf5f153d89ca4` |
+| `holdout-deepseek-v4.1-flash-1214.tar.zst` | 2026-12-14 | 64751 | `f7640a8ae90036352d214ecd3dec821421115f16bfed1d461854268474ef33f3` |
+| `gpt-6.3-astra-openrouter-openai-low-20261212.tar.zst` | 2026-12-11 | 300715 | `9ad42b9c89698c4479c373a20a89cf50e09553b140d67062394c5c4e85719d6b` |
+| `holdout-gpt-6.3-astra.tar.zst` | 2026-12-11 | 49000 | `ed34403d6213f6d027bcec60eeb89d24455282404b16bc6fe9752c38cfbaa793` |
+| `holdout-muse-ember-1.1.tar.zst` | 2026-12-08 | 103766 | `98585f8126f57e731fb803584b6f9b3ea436a18c8f63de581ba335cf467aac45` |
+| `muse-ember-1.1-openrouter-meta-low-20261209.tar.zst` | 2026-12-08 | 435416 | `89d9c8ed4d3ada05645bfe8e0db6c9688c5c5bf03cf1fc3bcb9246d1e3ee6433` |
+| `holdout-qwen4-35b-a3b.tar.zst` | 2026-12-05 | 49271 | `1b44e769c227981019b02628d861af93b454892a145b32de2d3fb9c62a4a5bca` |
+| `qwen4-35b-a3b-openrouter-alibaba-minimal-20261205.tar.zst` | 2026-12-05 | 418585 | `f64d28b97f55413e000ebb085d21329ed23e8dd7eae2a0fcc7f3198ef1851a66` |
+| `holdout-raw-traces-2026-12-05.tar.zst` | 2026-12-04 | 2471537 | `d2bae624a19adcca3540259a1fad4ab8be25ed9eb379cdba1c87309239dfe83c` |
+| `claude-fable-5.2-openrouter-anthropic-low-20261110.tar.zst` | 2026-12-04 | 99973 | `474388613b62518868d2e4ae55a14b9f26edc92e6cdd1933de2f5340a8b3acda` |
+| `claude-haiku-5.5-openrouter-anthropic-low-20261008.tar.zst` | 2026-12-04 | 161131 | `7ec413a59b5ac8d510fc8feead95fa6658c3484fb73e94e156282ee76bf4e688` |
+| `claude-opus-4.7-openrouter-anthropic-20261118.tar.zst` | 2026-12-04 | 69128 | `be7bbf82c7bdd22b7898ac7c58989ab3acf5e65dd1a483f2a94af6b0c5991473` |
+| `claude-opus-4.8-openrouter-anthropic-20261118.tar.zst` | 2026-12-04 | 70444 | `b6bc0d5992c8006b709eff74a0c958d3a5ffb00c4a9c80ff0819e258908e21c6` |
+| `claude-opus-5-5-low-20260923.tar.zst` | 2026-12-04 | 96571 | `b075431f539f93707fe90c20889bacbbef2228a6038d767b9fd49411c2f64ccc` |
+| `claude-opus-5-openrouter-anthropic-label-preview-20261130.tar.zst` | 2026-12-04 | 361349 | `1a7cac8ba6adad7a1b21ae4f9001464d22c8a22e78df12d3e559bd0b3f40c50a` |
+| `claude-sonnet-5-openrouter-anthropic-20261130.tar.zst` | 2026-12-04 | 166956 | `08907697ef4a4199086b0daa33cba95e0338b851883eebb49e624b947ad5af7e` |
+| `claude-sonnet-5.5-openrouter-anthropic-20260929.tar.zst` | 2026-12-04 | 177847 | `2995dcf61cd2690626c903ae8cebabd021ddebcf464f9d34fca73004a28081f2` |
+| `deepseek-v3.2-novita-20260926.tar.zst` | 2026-12-04 | 530393 | `edfacc6b1cba2f3c1f0701879a089ce05e969dc52e35ef75b1f4e88044f15fbe` |
+| `deepseek-v4-flash-0731-novita-20260926.tar.zst` | 2026-12-04 | 2534390 | `c957ed7cd59f409174727877a5d82ccbb4ad2fc3be4ba740533372153603af69` |
+| `deepseek-v4-flash-0731-siliconflow-20260926.tar.zst` | 2026-12-04 | 70176 | `e6e3cec13751a183827b7fc6e4deece89111786354cac5c20a22c14266aeefa1` |
+| `deepseek-v4-flash-novita-20260926.tar.zst` | 2026-12-04 | 806496 | `faec4467b1530789ca203889bb27cf5457b30b2a85ba70028f79930e53f7548c` |
+| `deepseek-v4-pro-0813-official-20260926.tar.zst` | 2026-12-04 | 1475759 | `045a39695f9425512e811828a79ba407f2f3d4a2336913b823d8b09232371b47` |
+| `deepseek-v4-pro-novita-20260926.tar.zst` | 2026-12-04 | 1577364 | `36e7c98996442b9c141daf7999883840eac76100a6704aac3d01139195eb09b3` |
+| `deepseek-v4.1-flash-1017-openrouter-deepseek-low-20261017.tar.zst` | 2026-12-04 | 469106 | `f80c6c482757e0df7fea74977573b65991259d6e5f54734c705c38250e43ef81` |
+| `deepseek-v4.1-flash-official-20260926.tar.zst` | 2026-12-04 | 697133 | `96177adf5d4a4fb3e39e1017d181132ba2fa3acdd65fb771efb699ce1e139800` |
+| `ergo-1.0-openrouter-amazon-bedrock-global-default-20261202.tar.zst` | 2026-12-04 | 524996 | `b5a2a4faf77aa01c3489b0b8be0f27023c59182da9e649f3024f8c3a3ca4280c` |
+| `gemini-3.5-flash-lite-openrouter-google-ai-studio-minimal-20261024.tar.zst` | 2026-12-04 | 70157 | `7ec45bca6dcca4d3e450bf9fda057a310638d856f14d5543b985f2cf6c22a9ca` |
+| `gemini-4-argon-openrouter-google-vertex-us-low-20261111.tar.zst` | 2026-12-04 | 65968 | `6dbed248680629e782842df5ddd8bc56193e3032aba19091dec8947073b19f07` |
+| `gemini-4-carbon-openrouter-google-vertex-us-low-20261111.tar.zst` | 2026-12-04 | 63845 | `96a94b2f7fa7406ba7e170b09bc26edaf15026ff1444dd847ac0b7aaef5e53d9` |
+| `gemini-4-hydrogen-openrouter-google-vertex-global-low-20261113.tar.zst` | 2026-12-04 | 244597 | `8d84f1150690a2c0fba1bacfeb6a23b839ff20418754af8706685f9783f43463` |
+| `gemini-4-neon-openrouter-google-vertex-global-low-20261119.tar.zst` | 2026-12-04 | 240689 | `74949c66b7beb34441a77a246019d7117530e24ad10cb718701b68f72beb1e74` |
+| `gemini-4-route-resample-20261119.tar.zst` | 2026-12-04 | 1706370 | `5503118d16505b1238c4239199baeeb2702faa505916b13b9163d0058986aa64` |
+| `glm-5.3-flash-z-ai.tar.zst` | 2026-12-04 | 654354 | `311355c5a3b4cb52e598ca18e48ec0f8885a8020dbcd49174f8379e643c20579` |
+| `glm-5.3-flashx-z-ai.tar.zst` | 2026-12-04 | 389681 | `43abd515ca9a46ac781ff794a8cdc8191af8aeedacbff4b9bdd5dc2cb14699bb` |
+| `glm-5.4-z-ai-coding-plan-20261123.tar.zst` | 2026-12-04 | 840792 | `a049f75dee63f35be9902e497df9a8ad0e73a919a7367c35ef8ac404d0208393` |
+| `gpt-5.4-openai-direct-20260930.tar.zst` | 2026-12-04 | 920085 | `448de416786e5241969c7217731ab823133fba4325d3c4d1df83950007780e55` |
+| `gpt-5.5-openai-direct-20260930.tar.zst` | 2026-12-04 | 780795 | `3fe19db455ee3fd696b40585846ef6025ad826d76ad792737ca5d0e48bdabab2` |
+| `gpt-5.6-luna-openai-direct-20260930.tar.zst` | 2026-12-04 | 823807 | `54cd83dc15a1b1d7d62cb68d978bc5795eafb2d72a6c3c536afd370a2e216f1d` |
+| `gpt-5.6-sol-openai-direct-20260930.tar.zst` | 2026-12-04 | 816395 | `4db2f0bd0342d0744e561ad1dd373456fbb916b48a383ba7ff852f01ff4a7d54` |
+| `gpt-5.6-terra-openai-direct-20260930.tar.zst` | 2026-12-04 | 872647 | `fd47b757d584294ddee921ea955035892aed54d5a762c31b8ac72c637e48791f` |
+| `gpt-6-astra-openai-direct-20260930.tar.zst` | 2026-12-04 | 718953 | `13f997a41162ab119951ab04bcbb8c92c22be859372c9520e991cbd5bd3fb0e2` |
+| `gpt-6-sol-openai-direct-20260928.tar.zst` | 2026-12-04 | 695092 | `8141aeb14e45445cd1eeb2c44d78684a7c9d9b0d8c88a5cabbb24bb61b86d32f` |
+| `gpt-6-sol-openai-direct-cc-20260928.tar.zst` | 2026-12-04 | 5464 | `386dd89b62bedd471fba3c5fccc206e3dcedc5d4e3754a7f799573eb7b893ea3` |
+| `gpt-6.1-sol-openrouter-openai-20260930.tar.zst` | 2026-12-04 | 168015 | `4718d996673ccd65b1ea52a6acf3444f1ddd7cbdcda5cf21675b804581cf60ec` |
+| `gpt-6.1-terra-openrouter-openai-low-20261027.tar.zst` | 2026-12-04 | 176182 | `2a8c2da57658e5662915f2e199788987d6cf98c494ed1c9e238c4a7565020f70` |
+| `gpt-6.2-astra-openrouter-openai-low-20261118.tar.zst` | 2026-12-04 | 213765 | `443f0fdba29bea1deeedce432fdd891b3390ad3a5c40edd9032ea18841a52b50` |
+| `gpt-6.2-sol-openrouter-openai-low-20261118.tar.zst` | 2026-12-04 | 215104 | `34c32a892fab0d26f7e78f3c57b4343699e26e9958c2826c81499adfce21848c` |
+| `hy4-flash-openrouter-tencent-fp8-none-20261119.tar.zst` | 2026-12-04 | 100949 | `b4847c7100bb4c0019184cbde8b69a8a25b41f0649856cd9f8817ee036463243` |
+| `hy4-openrouter-tencent-fp4-none-20261119.tar.zst` | 2026-12-04 | 121679 | `a8fb912f1a11e3ff23b97e6600224435528cefe52e6d7b13fdc3dff3df3d7c32` |
+| `kimi-k3-moonshotai-20260914.tar.zst` | 2026-12-04 | 232579 | `f8d1f770c53b3c0c817a1efca1693350e6259d85ff6d30468c135762f11b28c3` |
+| `kimi-k3.1-pro-openrouter-moonshotai-none-20261024.tar.zst` | 2026-12-04 | 189581 | `44957a303c97f5cc71ab75ed6f299234ed31fc5cacbe887bc91a54904e9bd950` |
+| `minimax-m3.1-flash-openrouter-minimax-low-20261025.tar.zst` | 2026-12-04 | 129555 | `5c8fa1bb93e28ed9ab62100b4fd8de59e6d7d708ecaafcf6e0b4cfb1e2e5d561` |
+| `minimax-m4-openrouter-minimax-low-20261204.tar.zst` | 2026-12-04 | 124062 | `63fd309736612fd7f081ab72263f008d8ef2b26a5cf691939de4868d54c44526` |
+| `muse-ember-openrouter-meta-low-20261110.tar.zst` | 2026-12-04 | 397499 | `9e2dea67052cc6f8137f187b6795537957be9df53379952d426a6be66529d776` |
+| `muse-wonder-openrouter-meta-low-20261013.tar.zst` | 2026-12-04 | 349548 | `5f7b01af72d10caf582c3c9c4b5c4f48dac109d5c84409db0b8e73f3449e24f7` |
+| `openpangu-2.0-flash-huaweicloud-20261103.tar.zst` | 2026-12-04 | 491437 | `6676bc9f6c5a0a755dbf65032c6db947b62ff064b5030b8c469c36f8f859fce8` |
+| `openpangu-2.0-flash-huaweicloud-none-20261103.tar.zst` | 2026-12-04 | 274335 | `327d99a50addc95d0c3dee3684af0b5de973aa7c997e179309c6c926b1f2b741` |
+| `openpangu-2.0-pro-huaweicloud-20261103.tar.zst` | 2026-12-04 | 359738 | `ac9ffb400b72d39e46c26ce577fcb462ce7a6d1c926150c08af7e13b75a94041` |
+| `openpangu-2.0-pro-huaweicloud-none-20261103.tar.zst` | 2026-12-04 | 260717 | `f8ea321c2cab7a4544ede3502cdf651c433aff554c388f6038077f4db74ab9a3` |
+| `openrouter-20260922.tar.zst` | 2026-12-04 | 4147301 | `dbf4d480f7322f55a4e0768f3a90f7ce09416d45aa8fdce0b41c27fd681faf88` |
+| `openrouter-gpt6-20260923-low.tar.zst` | 2026-12-04 | 504384 | `571e8fdfedf3d56db27b55c0637ef41a1259a45b67c6a4c538bc98dc9706c12a` |
+| `qwen4-max-openrouter-alibaba-minimal-20261129.tar.zst` | 2026-12-04 | 219060 | `e5dab957a5e12fe40d081d6d0ab3001834ca4b90e4171db7f308d57adc80f3e2` |
+| `seed-qwen-20261003.tar.zst` | 2026-12-04 | 2612268 | `98eb128f74d26620729e80a8e34ba74ed28af721cce450f887e94d0fe31bd435` |
+| `step-5-openrouter-stepfun-fp8-low-20261201.tar.zst` | 2026-12-04 | 154446 | `6338a1cd335d3966acbfd4043d5acf10776b3a7b8cee0bd58a07df3de648047e` |
+| `step-5-preview-20260922-low-recovery.tar.zst` | 2026-12-04 | 96665 | `c826478e942064cd4473b3208b750534efa4727bb9cb9d54e17eeff0c9c93a32` |
+| `step-5-preview-20260922.tar.zst` | 2026-12-04 | 1861356 | `e54a6eea18d3f2f8fdd188ded2c02f1fcb46b5cc5752ba92ca3d0775bd89e225` |
+| `swe-2.1-devin-cli-max-20261125.tar.zst` | 2026-12-04 | 37044 | `dc16b3636bf63df4b27cef42b6193e2ce87e877258ef25b54abf9f8d1d3b1826` |

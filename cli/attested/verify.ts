@@ -15,7 +15,7 @@ function command(name: string, ...args: string[]) {
 
 async function verify(url = '') {
   const link = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/actions\/runs\/(\d+)/.exec(url)
-  if (!link) throw new Error('Usage: bun cli/attested/verify.ts https://github.com/OWNER/REPO/actions/runs/RUN_ID')
+  if (!link) throw new Error('Usage: bun cli/attested/verify.ts "$RUN_URL" (supply the GitHub Actions run URL from the contributor)')
   const [, repo, run] = link
 
   const download = await mkdtemp(join(tmpdir(), 'attested-'))

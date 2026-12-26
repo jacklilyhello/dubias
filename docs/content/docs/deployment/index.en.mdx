@@ -1,7 +1,6 @@
 ---
 title: Deploy to Cloudflare
 description: Build the detector, bilingual docs, reference data and same-origin API proxy from jacklilyhello/dubias for dubias.lily.lat.
-icon: Cloud
 ---
 
 [Dubias](https://dubias.lily.lat/) and its [documentation](https://dubias.lily.lat/docs/en/) ship in one build. The production source is the `main` branch of [jacklilyhello/dubias](https://github.com/jacklilyhello/dubias). The brand link opens [Lily’s homepage](https://www.lily.lat/).
@@ -19,7 +18,7 @@ bun run build:pages
 bun run preview:pages
 ```
 
-Open `http://127.0.0.1:8788/`. Test `/#/library`, `/docs/`, `/docs/en/` and `/api/proxy`. A healthy proxy returns `{"service":"dubias-api-proxy"}` without a key.
+Open `http://127.0.0.1:8788/`. Check `/#/library`, `/docs/`, `/docs/en/` and `/api/proxy`. To test the service binding, first run `bunx wrangler dev -c wrangler.proxy.jsonc --port 8789` in another terminal, then replace the preview command above with `bun run preview:pages --service SITE_PROXY=dubias-lily-proxy`. The keyless health check should return `dubias-api-proxy` in `service`, supported formats and flags for model listing and custom headers.
 
 ## Cloudflare Pages
 
@@ -33,7 +32,7 @@ Open `http://127.0.0.1:8788/`. Test `/#/library`, `/docs/`, `/docs/en/` and `/ap
 | Output | `web/dist` |
 | Custom domain | [dubias.lily.lat](https://dubias.lily.lat/) |
 
-`wrangler.jsonc` pins the compatibility date and enables `enable_request_signal` so browser cancellation can stop forwarding. The build compiles `api/proxy.ts` into `web/dist/_worker.js`. The rules in `web/public/_routes.json` send only `/api/proxy` to the Worker. Pages serves static files for other paths.
+Deploy `dubias-lily-proxy` as described below before creating the Pages project. In `wrangler.jsonc`, `SITE_PROXY` connects production and preview to this Worker. The `enable_request_signal` flag lets the relay stop when the browser cancels. The build compiles `api/proxy.ts` to `web/dist/_worker.js`. The `web/public/_routes.json` file selects only `/api/proxy` for this handler. Pages serves static files elsewhere.
 
 ## Domain and caching
 
@@ -43,9 +42,11 @@ Scripts, styles and data chunks whose names contain content hashes can be cached
 
 ## Same-origin proxy
 
-The default endpoint is [dubias.lily.lat/api/proxy](https://dubias.lily.lat/api/proxy). It receives authenticated requests, checks the origin and destination, and forwards them to the configured endpoint. A health check only returns the service name. Deploying the site requires no model credentials.
+The [site proxy](https://dubias.lily.lat/api/proxy) runs in the dedicated `dubias-lily-proxy` Worker. It checks the origin, destination and detection payload. Users supply their model keys at request time. No model key is needed to deploy.
 
-For separate control over long requests, timeouts and error responses, `wrangler.proxy.jsonc` can deploy the same entry point on the exact route `dubias.lily.lat/api/proxy`. When enabled, that Worker takes precedence over Pages and needs a separate deployment when its source changes. If you want a private relay, configure the allowed origins in [Deploy your own Worker](./worker.mdx).
+After authenticating Wrangler, run `bun run deploy:proxy` from the repository root to publish the Worker and exact route `dubias.lily.lat/api/proxy` from `wrangler.proxy.jsonc`. The custom domain uses this route. The Pages hostname reaches the same Worker through its service binding.
+
+Each Cloudflare location applies per-minute limits of 180 requests per source IP, 300 per regular destination domain and 1,500 per shared platform listed in the code. Redeploy the Worker separately after proxy or limit changes. For a personal relay, see [deploying a Worker](./worker.mdx).
 
 ## Updates and rollback
 

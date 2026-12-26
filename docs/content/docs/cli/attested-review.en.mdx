@@ -1,82 +1,116 @@
 ---
 title: Review contributed samples
-description: "For maintainers: verify a sampling run, check the result, and enroll it."
-icon: ShieldCheck
+description: Steps for maintainers, from the run link in a pull request to verifying, enrolling, evaluating, and publishing the evidence.
 ---
 
-This page is for Dubias maintainers. Contributors should read [Contribute samples](./attested-sampling.mdx).
+A contributor's pull request contains just one link, which points to a GitHub Actions run in their repository. Verify the signature first and enroll the samples only if it passes. Return archives that someone packed by hand and samples collected locally, and point the contributor to the [sampling repository](./attested-sampling.mdx).
 
-All third-party batches require a signature from this workflow. If a pull request has no signed run, ask the contributor to collect again as the contributor page describes.
+Before you start, update to the latest `main` and install the dependencies in the repository root. Make sure that `gh` is signed in and `zstd` is installed:
 
-The signature verifies the sampling process and artifact integrity. Reviewers still decide which replies to include and whether the algorithm needs changes.
+```sh
+git switch main && git pull
+bun install
+gh auth status
+```
 
-## 1. Verify and download
+## Verify the signature [#verify]
 
-Use a checkout of `main` with full history, a signed-in `gh` and `zstd`. Set `RUN_URL` to the Actions run URL provided in the pull request.
+From the repository root, set `RUN_URL` to the GitHub Actions run URL supplied in the contributor’s pull request, then run the following command.
 
 ```sh
 bun cli/attested/verify.ts "$RUN_URL"
 ```
 
-The verifier checks the signing workflow in `jacklilyhello/dubias`, the use of a GitHub-hosted runner and the presence of the signing revision in the checked-out history. Review samples only after all three checks pass.
+It downloads the sample package, checks the signature, and unpacks it into `data/collections/<batch name>/`. If everything is fine you see `Signature OK`, followed by the platform, the model names, the endpoint, the number of answers in each set, any errors along the way, and the commands to run next.
 
-If everything passes, the result is unpacked to `data/collections/<batch>/`, together with the signed archive.
+Check the signature, workflow revision and sample record. Verify that the run used a sampler from the `main` branch of `jacklilyhello/dubias`. Confirm the destination under `Endpoint`, then review the following fields.
 
-## 2. Check the result
+| Look at | What to do |
+| --- | --- |
+| `asked for …, answered as …` | Both names should be the same model. The second may also carry a date. |
+| `Azure reported only the deployment name. The model itself is unconfirmed.` | The contributor chose the deployment name, so it does not confirm the model. Do not enroll the batch. Ask for a new run on another platform. |
+| the `reference (…)` row | It must be `36/36`. A batch with even one missing answer cannot be enrolled. Ask the contributor to use "Re-run failed jobs", then verify again. |
+| the `holdout (…)` row | Usually `6/6`. You can still enroll a batch with missing answers here, and the evaluation report will show the group as incomplete. |
+| the model in the batch name | Check that the version is written as in the bank. Snapshot dates are removed automatically, and `claude-mythos-5-2` becomes `claude-mythos-5.2`. |
 
-The command ends with a table. Look at these points:
+If verification fails, the message tells you why:
 
-- **Model.** `asked for` is what the contributor entered. `answered as` is what the platform reported, and that is the one that counts. If the command says that Azure reported only the deployment name, nothing shows which model is behind it. Do not accept the batch.
-- **Missing answers.** Enrollment needs all 36 reference answers. If some are missing, ask the contributor to select **Re-run failed jobs**, then verify again. Missing evaluation answers do not block enrollment, but that group cannot be evaluated.
-- **Errors.** If the same error keeps appearing, the contributor probably has a quota or access problem.
+| Message | What to do |
+| --- | --- |
+| `gh run download failed: …` | The package may have expired, or the repository was deleted or made private. Ask for a new run. |
+| `gh attestation verify failed: …` | The attestation does not match the required workflow or file. Return it for review. |
+| `… was signed in another run: …` | The package comes from a different run. Ask for the correct link. |
+| `… which is not in the history of your checkout. Pull main; if it is still missing, reject the batch.` | Update `main` and try again. If the message stays, the sampler was modified. Reject the batch. |
+| `… already exists. Move it away to unpack this run.` | This batch was unpacked before. Move the old directory away and verify again. |
 
-## 3. Enroll
+## Enroll and retrain [#enroll]
 
-`reference/` is an ordinary sampling batch. Follow [Enrollment and retraining](./enroll.mdx):
+Put the batch name that the verification printed into a variable, because every command below uses it. The directory to enroll is `reference` inside the batch:
 
 ```sh
-bun run enroll data/collections/<batch>/reference --dry-run
-bun run enroll data/collections/<batch>/reference
+BATCH="claude-mythos-5.2-anthropic-direct-low-20261226"
+bun run enroll "data/collections/$BATCH/reference" --data-dir ./data --dry-run
+bun run enroll "data/collections/$BATCH/reference" --data-dir ./data
 bun run retrain --data-dir ./data
+```
 
-# Check whether earlier groups changed
-bun run holdout:evaluate
+The first `enroll` only checks the batch and should show `36 new`. During retraining, save the output line that starts with `METRICS`. You need it for the release notes.
 
-# Import the contributed evaluation answers instead of running holdout:collect, then check the new model
-bun cli/attested/import-holdout.ts data/collections/<batch>
+## Evaluate [#evaluate]
+
+Run the evaluation once to see whether the new model breaks any result that used to be right:
+
+```sh
 bun run holdout:evaluate
 ```
 
-By default only GPT gets comparison questions at the highest effort, because other models can burn tokens there without answering. If they are missing, record the cross-effort check as not collected; it is not a failure. If they were collected, the answers stay in `holdout/<effort>/samples.jsonl`. They are only for the cross-effort check and are not imported. Their output limit is 64,000 tokens, or the model's own limit if that is lower. The reference effort keeps 8,192.
+Open `holdout/report/latest.md` and note which existing models have a different top result. Then import the 6 evaluation answers of the new model and evaluate again:
 
-To publish the evidence, upload the signed archive `<batch>.tar.zst` as it is. Compressing it again breaks the signature. It already contains the evaluation answers, so no separate `holdout-<label>` archive is needed.
-
-## What the signature proves
-
-It proves that this version of the sampling code collected these answers in this run of this repository, from the official address in the table, and that nobody changed them afterwards.
-
-An attestation cannot independently identify the model behind the platform or establish that there was just one run. Check the model reported by the platform and the attempt history.
-
-## Contents of a batch
-
-```files
-<batch>
-├── run.json
-├── <batch>.tar.zst
-├── preflight
-├── reference
-└── holdout
-    ├── low
-    └── max
+```sh
+bun cli/attested/import-holdout.ts "data/collections/$BATCH"
+bun run holdout:evaluate
 ```
 
-- `run.json`: platform, model, sign-in method, reported model name, and run ID.
-- `preflight/`: the request that checked access before sampling.
-- `reference/`: the 36 reference questions. See [Batch and sample format](./sampling.mdx#batch-format).
-- `holdout/<effort>/`: evaluation answers, in the same format as `holdout/samples.jsonl`.
+Keep this order. If you import first, the two evaluations cover different questions and the report no longer lists the changes for existing models.
 
-## Support another vendor or platform
+If the import says `holdout/manifest.json already has …`, the model is already in the bank. Follow the steps for changing the channel of an existing model in `AGENTS.md`.
 
-Add a new OpenRouter vendor to `openRouterVendors` in `cli/attested/platforms.ts`, with the vendor's own provider only. Addresses of other platforms are in `routes` in the same file, and sign-in methods are in `exchanges` in `cli/attested/auth.ts`. Models need no registration, because contributors enter them.
+GPT batches also contain answers at the highest reasoning effort, in `holdout/<effort>/`. They are only for the comparison across effort levels, so do not enroll them. `AGENTS.md` describes how to do the comparison. Batches of other models usually do not have this set, and the release notes should then say that it was not collected.
 
-Once the change is on `main`, review the revision, update the pinned `uses` commit in the [template](https://github.com/jacklilyhello/dubias/blob/main/examples/sample.yml) and check the input and secret names.
+## Publish the evidence [#publish]
+
+Before publishing a batch to [jacklilyhello/dubias](https://github.com/jacklilyhello/dubias), confirm the raw evidence is safe to share and you have authorization and release permissions. Write `notes.md` following step 8 of the enrollment guide in `AGENTS.md` and include the run URL.
+
+The verification also puts the original signed package into the batch directory. Upload that file and do not pack a new one, or nobody else can verify the signature:
+
+```sh
+shasum -a 256 "data/collections/$BATCH/$BATCH.tar.zst"
+gh release create "$BATCH" "data/collections/$BATCH/$BATCH.tar.zst" \
+  --title "$BATCH" --notes-file notes.md -R jacklilyhello/dubias
+```
+
+Download it again from the public release, compare the SHA-256, and check that the signature is still valid. Replace `OWNER/REPO` with the contributor's repository:
+
+```sh
+COPY="$(mktemp -d)"
+gh release download "$BATCH" -R jacklilyhello/dubias --dir "$COPY"
+shasum -a 256 "$COPY/$BATCH.tar.zst"
+gh attestation verify "$COPY/$BATCH.tar.zst" --repo OWNER/REPO \
+  --signer-workflow jacklilyhello/dubias/.github/workflows/attested-sampling.yml
+```
+
+Confirm both hashes match and the signature is valid. Retain the archive and the verification record for review.
+
+## Commit the changes [#commit]
+
+Add the new archive to the [batch checksum table](../reference/data.mdx#batches), then update SDK fixtures and run the checks.
+
+```sh
+bun run --cwd docs batches
+bun run sdk:generate
+bun run typecheck
+bun run build
+bun run sdk:check
+```
+
+Write the commit message as `feat(data): enroll <Model> from <channel>`, and repeat the release notes in the pull request that enrolls the batch. Finally, reply in the contributor's pull request with the download link of the evidence and let them know that the samples have been accepted.

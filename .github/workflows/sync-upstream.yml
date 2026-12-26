@@ -1,0 +1,143 @@
+name: Sync upstream every 72 hours
+
+on:
+  schedule:
+    # GitHub cron has no continuous 72-hour interval. This timer only reads our
+    # own timestamp. Never query the parent until 259200 seconds have elapsed.
+    - cron: '37 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/sync-upstream.yml]
+
+concurrency:
+  group: dubias-upstream
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  clock:
+    name: Check local timer
+    if: github.repository == 'jacklilyhello/dubias' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    outputs:
+      due: ${{ steps.timer.outputs.due }}
+    steps:
+      - name: Skip until 72 hours after the last check
+        id: timer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            last=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=dubias-upstream-check-v1&per_page=100" \
+              --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main") | .created_at] | max // empty')
+            if [[ -n "$last" ]]; then
+              next=$(($(date -ud "$last" +%s) + 72 * 3600))
+              if (( $(date -u +%s) < next )); then
+                echo "Next upstream check no earlier than $(date -ud "@$next" -Iseconds)." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            fi
+          fi
+          echo "due=true" >> "$GITHUB_OUTPUT"
+
+  upstream:
+    name: Check the fork parent
+    needs: clock
+    if: needs.clock.outputs.due == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      source: ${{ steps.probe.outputs.source }}
+      target: ${{ steps.probe.outputs.target }}
+    steps:
+      - id: probe
+        name: Check identity, branch and ancestry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          source=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.parent | select(.id == 1368475153) | .full_name')
+          [[ "$source" =~ ^[A-Za-z0-9-]+/dubias$ ]] || { echo "Unexpected parent repository"; exit 1; }
+          base=$(gh api "repos/$GITHUB_REPOSITORY/contents/maintenance/upstream.sha?ref=$GITHUB_SHA" --jq .content | base64 -d)
+          target=$(gh api "repos/$source/commits/main" --jq .sha)
+          [[ "$base" =~ ^[a-f0-9]{40}$ && "$target" =~ ^[a-f0-9]{40}$ ]]
+          printf 'Checked main at %s UTC. Upstream revision: %s\n' "$(date -u -Iseconds)" "$target" | tee "$RUNNER_TEMP/check.txt" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$base" == "$target" ]]; then
+            echo "Already up to date." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          status=$(gh api "repos/$source/compare/$base...$target?per_page=1" --jq .status)
+          [[ "$status" == ahead ]] || { echo "The upstream history diverged. Review required."; exit 1; }
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+      - name: Save the check timestamp without committing to main
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dubias-upstream-check-v1
+          path: ${{ runner.temp }}/check.txt
+          retention-days: 30
+          if-no-files-found: ignore
+
+  validate:
+    name: Build without write access
+    needs: upstream
+    if: needs.upstream.outputs.target != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      tree: ${{ steps.prepare.outputs.tree }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: prepare
+        env:
+          SOURCE: ${{ needs.upstream.outputs.source }}
+          TARGET: ${{ needs.upstream.outputs.target }}
+        run: bash maintenance/prepare.sh
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run build
+      - run: python3 -I maintenance/check_site.py --dist
+
+  publish:
+    name: Reproduce and push the validated tree
+    needs: [upstream, validate]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Never run a build or install upstream dependencies with a write token.
+      - id: prepare
+        env:
+          SOURCE: ${{ needs.upstream.outputs.source }}
+          TARGET: ${{ needs.upstream.outputs.target }}
+        run: bash maintenance/prepare.sh
+      - name: Push only on a matching tree and unchanged main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFIED: ${{ needs.validate.outputs.tree }}
+          TARGET: ${{ needs.upstream.outputs.target }}
+        run: |
+          set -euo pipefail
+          [[ "$VERIFIED" =~ ^[a-f0-9]{40}$ && "$(git write-tree)" == "$VERIFIED" ]]
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(sync): integrate upstream ${TARGET:0:12} with Lily site settings"
+          [[ "$(git rev-parse 'HEAD^{tree}')" == "$VERIFIED" ]]
+          git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/main

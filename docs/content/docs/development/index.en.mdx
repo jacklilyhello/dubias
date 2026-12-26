@@ -1,89 +1,95 @@
 ---
-title: Project structure
-description: What each directory in the Bun workspace does, the shared algorithm modules, and the conventions to follow when you change the code.
-icon: Code
+title: Contribute
+description: Run the site from Lily’s repository, locate the right files and verify builds and sync settings.
 ---
 
-```files
-.
-├── cli/
-├── web/
-├── shared/
-├── sdk/
-├── data/
-├── docs/
-├── offline/
-├── worker/
-├── api/
-├── package.json
-└── wrangler.jsonc
+All the code is in one repository, [jacklilyhello/dubias](https://github.com/jacklilyhello/dubias). If you only want to add a model to the reference library, you don't need to change any code. See [Contribute samples](../cli/attested-sampling.mdx).
+
+## Run it
+
+Install [Bun](https://bun.com) 1.5, then run:
+
+```sh
+git clone https://github.com/jacklilyhello/dubias.git
+cd dubias
+bun install --frozen-lockfile
+bun run dev
 ```
 
-| Directory | Role |
+Open `http://127.0.0.1:5173` for the detection page. It reloads when you change the code. The local site includes the relay proxy, so "This site's proxy" works right away.
+
+To run the other parts:
+
+| Command | What it does |
 | --- | --- |
-| `cli/` | CLI using Bun and Ink. Run `bun run fpd --help` for command options |
-| `web/` | Detection website and read-only reference library (React, shadcn/ui, Tailwind CSS) |
-| `shared/` | Challenge, parsing, scoring, live sampling, and tokenizer probe algorithms shared by the website, the CLI, and the TypeScript SDK |
-| `sdk/` | TypeScript, Rust, Go, and Python SDKs and the conformance data the four share. See [SDK](../sdk/index.mdx) |
-| `data/` | Reference data, derived bank, frozen detector, fixed challenges, and tokenizer bank. See [Data files](../reference/data.mdx) |
-| `docs/` | These docs (Fumadocs + React Router, all pages prerendered) |
-| `offline/` | Offline retraining and calibration (TypeScript, in a Node or Bun worker thread) |
-| `worker/` | Single-file Cloudflare Worker API proxy, also used by the same-origin proxy entry points |
-| `api/` | Shared same-origin entry point for Vercel, Cloudflare Pages, and the proxy Worker |
+| `bun run dev:docs` | Previews the docs. Open the address shown in the terminal and add `/docs` |
+| `bun run fpd --help` | Runs the command-line tool from the repository |
+| `bun run dev:worker` | Runs the relay Worker at `http://127.0.0.1:8787`. Enter that address as "Worker URL" on the website to debug it |
 
-## Shared algorithms [#shared]
+## Where to make a change
 
-`shared/` does not depend on React, browser storage, or the outer research directory:
-
-| Module | Role |
+| Directory | Contents |
 | --- | --- |
-| `challenge-browser.js` | Detection challenge generation |
-| `completion-request.ts`, `completion.ts`, `detection.ts` | Request bodies, response parsing, and the website's detection flow |
-| `detect-request.ts`, `detect-run.ts` | Live detection for the CLI and the TypeScript SDK: request endpoints, single samples, and round scoring |
-| `cache-dir.ts` | The `lmfpd` cache directory, which holds the CLI's update check and the SDKs' reference data |
-| `fingerprint-core.js` | Number features and base scoring |
-| `shared-detector.ts` | Frozen ranker and confidence calibration |
-| `detector-codec.ts` | Encodes and decodes the binary detector file `shared_detector.bin`. Shared by the CLI, the website, and the evaluators |
-| `sample-distribution.ts` | Flags anomalous samples whose smallest valid number is at least 200. Used only for interface hints, not for scoring |
-| `palette.ts` | Fingerprint palette: maps a set of replies through a frozen projection to the colors of a 12×12 grid. Display only, not used for scoring. Its parameters, `data/fingerprint_palette.json`, are fitted once by `bun offline/palette.ts` and then frozen |
-| `builder.ts` | Builds the bank offline from reference samples. Rejects samples with an evaluation mark |
-| `tokenizer-bank.ts`, `tokenizer-usage.ts` | Tokenizer bank types and validation, and reading usage from JSON or SSE responses |
-| `tokenizer-posterior.ts`, `tokenizer-probe.ts` | Tokenizer posterior, probe selection, and the probe flow |
-| `privacy.ts`, `types.ts` | Redaction and shared types |
+| `web/` | Detection page and library pages |
+| `cli/` | Command-line tool, including sampling, enrollment and retraining |
+| `shared/` | Code used by the website, the command line and the SDK |
+| `sdk/` | The SDK in four languages |
+| `worker/` | Relay proxy |
+| `api/` | Extra limits and rate limits of this site's proxy |
+| `docs/` | The docs you are reading |
+| `data/` | Reference data and the trained detector |
+| `offline/` | Code that trains the detector |
+| `holdout/` | Prompts and replies for measuring accuracy |
 
-The official data and frozen parameters are in `data/`. The website calls only the detection modules and does not bundle the bank-building entry point.
+Interface text is in `web/src/i18n/`, one file per language, except that Chinese and English share `messages.ts`. Read `web/design.md` before you change the interface.
 
-## Detection website
+The docs are in `docs/content/docs/`. Every page has a Chinese `page.mdx` and an English `page.en.mdx`, and you change both. `checkProxy.mdx` and `relayRequest.mdx` under `reference/proxy-api/` are generated. To change them, edit `worker/openapi.json` and run `bun run --cwd docs openapi`.
 
-`web/src/` contains the detection pages, the read-only sample library, and the interface copy (Simplified Chinese, Traditional Chinese, English, Japanese, French, and Russian). Routing uses the HashRouter of React Router. The interface uses shadcn/ui (Base UI), Tailwind CSS v4, and Framer Motion. The [design spec](./design.mdx) defines the visual primitives and interaction constraints. Colors and brand fonts are in `web/src/tokens.css`, and these docs use the same file.
+### Shared code [#shared]
 
-- `src/i18n/messages.ts` contains the Simplified Chinese and English copy and defines the `Messages` type that all languages share. `zh-hant.ts`, `ja.ts`, `fr.ts`, and `ru.ts` hold the other languages. `LOCALES` in `src/i18n/index.tsx` lists the available languages, and the file provides the language preference, interpolation, and date and number formatting. Update all languages together. Switching the language does not change the algorithm prompts or user answers. Both Chinese interfaces link to the Chinese docs. All other languages link to the English docs.
-- The website has no enrollment feature. It does not merge or rebuild reference data.
-- Both the detector and docs use a local copy of Twemoji Country Flags. Its [license and attribution](https://dubias.lily.lat/fonts/twemoji-country-flags-LICENSE.txt) ship with the site.
-- Before the build, `scripts/sync-data.ts` validates and redacts the official data, compresses the reference bank, derived bank, and detector into static zstd chunks, and generates the data manifest.
-- `shared/site.ts` defines the public domain, Lily’s homepage and the repository. The headers, source links and social previews share these values.
-- Scoring runs in the browser. Manual mode keeps replies local. In API mode, [connection settings](../web/connection.mdx) determine the request path.
-- `maintenance/` tracks upstream revisions and checks incoming changes. See [Builds and updates](./release.mdx).
+A change in `shared/` affects the website, the command line and the TypeScript SDK together:
 
-## These docs
-
-`docs/` is a React Router SPA. It declares its content collections with the macro API of Fumadocs MDX. Pages are stored in pairs, as `page.mdx` (Chinese) and `page.en.mdx` (English). A page without an English file falls back to Chinese on the English site. Links in pages are written as relative paths to content files (for example `../cli/detect.mdx#options`), and the build resolves them to URLs in the current language.
-
-Run `bun run dev:docs` for local development. `vite.config.ts` scans shared component dependencies from `app/root.tsx` and pre-bundles Fumadocs' internal client dependencies through `optimizeDeps.include`. After upgrading Fumadocs or adding an internal client dependency, check page interactions on a cold start. Add any missed dependency to this list: a second pre-bundling pass at runtime can mix React runtime exports and prevent hydration.
-
-| File | Purpose |
+| What to change | File |
 | --- | --- |
-| `site.config.ts` | Path prefix `DOCS_BASE` (`/docs` by default) and public origin `SITE_ORIGIN` (`https://dubias.lily.lat` by default) |
-| `source.config.ts` | Global MDX plugins: math, Mermaid, file trees, and steps |
-| `app/lib/source.ts` | Content collections, page tree, and `llms.txt` |
-| `app/routes/*.ts(x)` | Pages, search index, Markdown versions, and Open Graph images |
-| `scripts/generate-openapi.ts` | Generates the [Proxy API](../reference/proxy-api/index.mdx) pages from `worker/openapi.json` |
+| Wording and languages of the prompts | `challenge-browser.js` |
+| Reading numbers from a reply | `fingerprint-core.js` |
+| Ranking, confidence and the "not like a model" check | `shared-detector.ts`, `positional.ts`, `rerank.ts` |
+| Request headers and bodies for each protocol | `completion-request.ts` |
+| How the website reads API replies | `detection.ts`, `completion.ts` |
+| Requests and rounds in the command line and SDK | `detect-request.ts`, `detect-run.ts` |
+| Tokenizer probe | `tokenizer-*.ts` |
+| Model lists | `model-list.ts` |
+| Reference data format and the statistics built at enrollment | `reference.ts`, `builder.ts` |
 
-## Conventions
+The Rust, Go and Python SDKs have their own implementations of ranking and requests. If you change how numbers are read, how replies are ranked or what is requested, make the same change in all three. Then use `sdk:check`, described below, to compare the results.
 
-- Use Bun to manage dependencies and run TypeScript. The product build does not depend on files outside the repository. Configuration, lock files, and deployment entry points are all in the root directory.
-- `web/` provides only the detection and read-only reference library pages. Sampling is in `cli/`, algorithms are in `shared/`, and data is in `data/`.
-- Do not add test files. After a change, run `bun run typecheck` and `bun run build`.
-- Numeric versions in reference bank model labels use a decimal point (for example `claude-opus-5.5`). The display and reference label of `claude-haiku-4-5-20251001` is always `claude-haiku-4.5`. API request models and raw sampling evidence keep the original upstream values.
-- Do not call model APIs automatically. Send requests only when the user asks to collect samples from an upstream or to detect it.
-- Evaluation samples must not enter the reference bank, the model centroids, or the calibration. Sampling records keep failures and earlier attempts.
+After changing `rerank-kernel.rs`, run `bun sdk/scripts/build-rerank.ts` to regenerate `rerank-wasm.ts`. It needs Rust with the `wasm32-unknown-unknown` target.
+
+## Before you commit
+
+Always run:
+
+```sh
+bun run typecheck
+bun run build
+```
+
+Then add the checks for what you changed:
+
+| You changed | Also run |
+| --- | --- |
+| Ranking code | `bun run holdout:evaluate`, then read `holdout/report/latest.md` to see whether accuracy dropped |
+| An SDK, or shared code for prompts, reading numbers, ranking or requests | `bun run sdk:generate`, then `bun run sdk:check`. This needs Rust, Go and uv |
+| Reference data in `data/` | The same two commands |
+
+None of these commands calls a model API. `holdout:collect` does, and your API bills you for it. Use it only to collect new evaluation replies.
+
+Never add the replies in `holdout/` to the reference library or use them for training. The accuracy report would no longer mean anything.
+
+If users can see your change, update the Chinese and English docs in the same pull request.
+
+## Build and publish [#release]
+
+The [site repository](https://github.com/jacklilyhello/dubias) keeps the domain, [Lily’s homepage](https://www.lily.lat/) and repository links in `shared/site.ts`. When changing the logo, update `web/public/branding/`, site icons and share previews. Check both themes against the [interface guide](./design.mdx).
+
+Run `bun run build:pages` and follow the [deployment guide](../deployment/index.mdx) to verify the site, documentation and proxy. See [builds and updates](./release.mdx) for the 72-hour sync interval, conflict handling and package publishing requirements.

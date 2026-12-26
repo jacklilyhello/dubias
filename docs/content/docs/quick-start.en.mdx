@@ -1,7 +1,6 @@
 ---
 title: Quick start
 description: Run your first check on dubias.lily.lat or start the command line from Lily’s repository.
-icon: Rocket
 ---
 
 ## Detect on the website
@@ -19,11 +18,11 @@ Open **[dubias.lily.lat](https://dubias.lily.lat)** and select a detection mode:
 
 Enter the base URL, API key and model ID. Choose the provider’s protocol from Chat Completions, Responses, Messages and Gemini. Configuration is stored in the current browser. Keep exported files private because they contain the key in plain text.
 
-The [tokenizer probe](./web/tokenizer.mdx) is off by default. If you turn on “Tokenizer probe” in the API configuration, the page sends about 12 more short requests (at most 22) while it samples. These requests identify the upstream tokenizer (the rule a model uses to cut text into tokens). The probe result shows separately and is reference only: the ranking and the confidence do not use it, and the result does not wait for it. APIs that bill per request bill these requests.
+The [tokenizer probe](./principles/tokenizer.mdx) is off by default. If you turn on “Tokenizer probe” in the API configuration, the page sends about 12 more short requests (at most 22) while it samples. These requests identify the upstream tokenizer (the rule a model uses to cut text into tokens). The probe result shows separately and is reference only: the ranking and the confidence do not use it, and the result does not wait for it. APIs that bill per request bill these requests.
 
 ### Start and read the results [step]
 
-Each answer needs at least 80 valid integers and at least 55% of the requested count. If all three answers are valid, the page shows the ranking and a confidence value for each candidate. If only one or two are valid, the page shows the ranking only. For what the results mean, see [Website](./web/index.mdx#reading-results).
+Each answer needs at least 80 valid integers and at least 55% of the requested count. If all three answers are valid, the page shows the ranking and a confidence value for each candidate. If only one or two are valid, the page shows the ranking only. For what the results mean, see [Reading results](./results.mdx).
 
 <Callout title="Where requests go">
   "Connection" at the bottom of the API configuration defaults to This site's proxy: requests go through this site's `/api/proxy`. You can also pick Auto: before the requests start, the page checks once whether the API allows web pages to call it directly (the browser's cross-origin restriction, CORS). If it does, the browser calls the API directly; otherwise requests go through this site's proxy. Or always use Direct or Own Worker. See [Connection](./web/connection.mdx).

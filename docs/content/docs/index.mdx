@@ -1,38 +1,39 @@
 ---
 title: Dubias
-description: 使用 Lily 的 Dubias 网页、命令行和 SDK 比对模型指纹，了解如何解读排名与置信度。
-icon: ScanSearch
+description: 使用 Lily 的 Dubias 检测模型指纹，了解如何比对 API 或聊天窗口的回答、解读结果。
 ---
 
-import { FlaskConical, Globe, Package, Rocket, Terminal } from 'lucide-react'
+# 用 Dubias 检测模型指纹
 
-在 [Dubias](https://dubias.lily.lat/) 上，你可以用三道数字挑战，看看某个接口的回答与参考库中的哪些模型最相似。每道题要求模型在 1 到 355 之间随手写出约 300 个整数。数字出现的频率、区间和末位偏好，构成了用来比对的“指纹”。
+[Lily](https://www.lily.lat/) 维护的 [Dubias](https://dubias.lily.lat/) 通过三道题，让模型为每道题写出约 300 个 1 到 355 之间的整数。把这些数字与参考库中的样本比较，就能看到回答最接近哪个模型。
 
-第一次使用可以先试[手动模式](./quick-start.mdx)。你只需要能和模型对话，无需提供密钥。
+第一次使用可以看[快速开始](./quick-start.mdx)。源码和更新记录在 [jacklilyhello/dubias](https://github.com/jacklilyhello/dubias)，授权条款见 [MIT 许可证](https://github.com/jacklilyhello/dubias/blob/main/LICENSE)。
 
-<Cards>
-  <Card icon={<Rocket />} title="快速开始" href="./quick-start.mdx">粘贴三组回答，或用 `bun run fpd` 检测接口。</Card>
-  <Card icon={<Globe />} title="网页检测" href="./web/index.mdx">手动与 API 两种模式、分词器探测，以及接口的连接方式。</Card>
-  <Card icon={<Terminal />} title="命令行" href="./cli/index.mdx">`fpd` 的检测（可选分词器探测）、采样与入库。</Card>
-  <Card icon={<Package />} title="SDK" href="./sdk/index.mdx">在 TypeScript、Rust、Go 和 Python 程序里评分和检测。</Card>
-  <Card icon={<FlaskConical />} title="原理" href="./principles/index.mdx">从挑战、特征到排名与置信度校准。</Card>
-</Cards>
+<DetectButton>打开检测页</DetectButton>
 
-## 功能
+## 为什么数字能认出模型
 
-- **三种入口**：[网页](https://dubias.lily.lat)支持手动粘贴和直连 API；命令行 `fpd` 提供实时终端界面、多轮检测和 JSON 输出；[SDK](./sdk/index.mdx) 让 TypeScript、Rust、Go 和 Python 程序直接评分和检测。
-- **四种协议**包括 OpenAI Responses、Chat Completions、Anthropic Messages 和 Gemini，网页默认启用流式输出。
-- **参考库**：覆盖 GPT、Claude、Gemini、Grok、Qwen、DeepSeek 等常见模型家族。网页的参考库页面可以只读浏览和导出。
-- **分词器探测（可选，默认关闭）**：在 API 配置中打开“分词器探测”，或在命令行加上 `--tokenizer`，检测会多发约 12 个短请求，从接口返回的用量识别上游的分词器（模型把文字切成 token 的规则），并与所填模型核对。结果只作参考：排名和置信度只由数字指纹计算，也不等待探测。很多模型共用同一种分词器，所以分词器一致不能证明模型身份。
-- **连接方式可选**：在 API 配置中选择自动、直连、本站代理（默认）或自建 Worker。自动模式在接口允许网页直接访问（CORS）时由浏览器直接请求，否则经本站代理；需要时可以换成自己部署的 Cloudflare Worker。
-- **可追溯的数据维护**：`fpd sample`、`fpd enroll`、`fpd retrain` 依次完成采样、入库和离线重训。失败记录和旧尝试全部保留。
+模型写「随便想的数」时各有各的习惯。下面三个模型做的是同样的 36 道题。Claude Sonnet 5 特别爱写 199，Qwen3.8 27B 爱写 12 和 14 这样的小数字。Claude Opus 5.6 写得很平均，要连先后顺序一起看才认得准。
 
-<Callout type="warn" title="结果只是参考库内的排序">
-  检测结果是**参考库内的封闭集合排序**。不在库中的模型也会得到一个“最像”的候选，排名分数和置信度都不是身份证明。判断渠道是否可信时，请固定请求参数、重复多轮，并结合其他证据。另见[免责声明](./disclaimer.mdx)。
-</Callout>
+<NumberHabits models={["claude-sonnet-5", "qwen3.8-27b", "claude-opus-5.6"]} />
 
-## 网站与源码
+[原理](./principles/index.mdx)一页讲了具体怎么比。
 
-[Lily 的主页](https://www.lily.lat/) · [项目仓库](https://github.com/jacklilyhello/dubias) · [MIT 许可证](https://github.com/jacklilyhello/dubias/blob/main/LICENSE)
+## 从哪里开始
 
-[中文文档](https://dubias.lily.lat/docs/)和[英文文档](https://dubias.lily.lat/docs/en/)随网站一起发布。代理 API 参考页由同一份 OpenAPI 定义生成。页面顶部可以复制 Markdown 或查看源码。需要离线检索时，可以下载[页面目录](https://dubias.lily.lat/docs/llms.txt)和[完整文档](https://dubias.lily.lat/docs/llms-full.txt)。
+<Choices>
+  <Choice title="我有 API Key" href="./web/index.mdx">在网页里填地址、Key 和模型名，自动测完</Choice>
+  <Choice title="我只有聊天窗口" href="./web/index.mdx">把题目复制给模型，再把回答贴回来</Choice>
+  <Choice title="要连测多轮或多个模型" href="./cli/index.mdx">在终端运行 `bun run fpd`</Choice>
+  <Choice title="想放进自己的程序" href="./sdk/index.mdx">TypeScript、Rust、Go 和 Python 都有 SDK</Choice>
+</Choices>
+
+## 你可能还想知道
+
+<Choices>
+  <Choice title="结果是别的模型" href="./results.mdx">是不是被换了，以及怎么复查</Choice>
+  <Choice title="我的 Key 会经过谁" href="./web/connection.mdx">直连、本站代理和自建 Worker 怎么选</Choice>
+  <Choice title="库里没有我要测的模型" href="./cli/attested-sampling.mdx">用你自己的权限帮忙采一份样本</Choice>
+</Choices>
+
+还可以下载[文档目录](https://dubias.lily.lat/docs/llms.txt)或[完整文本](https://dubias.lily.lat/docs/llms-full.txt)。

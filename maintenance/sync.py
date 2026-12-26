@@ -1,5 +1,6 @@
 """Prepare a reviewed fork delta in an otherwise clean, disposable GitHub Actions checkout."""
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -11,7 +12,7 @@ BASELINE = "maintenance/upstream.sha"
 OWNED = {
     "AGENTS.md", "LICENSE", "shared/site.ts", "web/design.md", "web/public/_headers",
     "web/public/_routes.json", "web/public/404.html", "wrangler.jsonc", "wrangler.proxy.jsonc",
-    "worker/wrangler.json", "vercel.json", "data/collections/README.md", "docs/site.config.ts",
+    "worker/wrangler.json", "vercel.json", "data/collections/README.md", "docs/site.config.ts", "docs/scripts/update-batches.ts",
     "web/telemetry.json", "web/src/components/disclaimer-dialog.tsx",
     "web/src/components/manual-poll.tsx", "web/src/components/poll-model-picker.tsx",
     "web/src/components/sponsor-link.tsx", "web/src/components/star-prompt.tsx",
@@ -19,7 +20,7 @@ OWNED = {
 }
 OWNED_PREFIXES = (
     ".", "maintenance/", "examples/", "README.", "web/public/branding/", "web/src/assets/branding/",
-    "docs/content/docs/disclaimer.", "docs/content/docs/index.", "docs/content/docs/development/design.",
+    "docs/content/docs/quick-start.", "docs/content/docs/disclaimer.", "docs/content/docs/index.", "docs/content/docs/development/design.",
     "docs/content/docs/development/release.", "docs/content/docs/deployment/index.",
 )
 TEXT = {".md", ".mdx", ".ts", ".tsx", ".js", ".jsx", ".html", ".css", ".json",
@@ -47,6 +48,16 @@ def content(name, oid):
     # Apply the same mapping to BOTH upstream revisions. This avoids collisions with
     # local links next to a line that changed. Unmapped references fail the site check.
     text = data.decode()
+    if name == "docs/content/batches.json":
+        records = json.loads(text)
+        # Only publish checksum metadata. Historical raw files live outside this fork.
+        safe = [{key: row[key] for key in ("name", "date", "bytes", "sha256")} for row in records]
+        if not all(isinstance(row["bytes"], int) and row["bytes"] > 0
+                   and re.fullmatch(r"[a-zA-Z0-9_.+-]+", row["name"])
+                   and re.fullmatch(r"\d{4}-\d{2}-\d{2}", row["date"])
+                   and re.fullmatch(r"[a-f0-9]{64}", row["sha256"]) for row in safe):
+            raise ValueError("unexpected archive metadata")
+        return (json.dumps(safe, ensure_ascii=False, indent=2) + "\n").encode()
     text = re.sub(r"https://ikale\.io/\?utm_[^'\"\s)]+", "https://www.lily.lat/", text)
     text = text.replace("lm.ikale.io", "dubias.lily.lat").replace("by Ikaleio", "by Lily")
     text = re.sub(r"Ikaleio/dubias(?![\w-])", "jacklilyhello/dubias", text, flags=re.I)
